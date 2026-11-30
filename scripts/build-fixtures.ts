@@ -1271,8 +1271,68 @@ function serveScenarios(): ServeCase[] {
 				headerDelayMs: 150,
 			},
 		},
+		{
+			name: "search get slower than headers but within ask deadline",
+			request: get(`${host}/.well-known/search?q=price%20plans&lang=fr`),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results for: price plans", {
+				headerDelayMs: 150,
+			}),
+		},
+		{
+			name: "search get slower than ask deadline is null",
+			request: get(`${host}/.well-known/search?q=price`),
+			siteRules: searchRules({ askMs: 100 }),
+			pageService: markdown("# Search results for: price", {
+				headerDelayMs: 300,
+			}),
+		},
+		{
+			name: "search 429 is null",
+			request: get(`${host}/.well-known/search?q=price`),
+			siteRules: searchRules(),
+			pageService: {
+				status: 429,
+				headers: {
+					"content-type": "text/markdown; charset=utf-8",
+					"retry-after": "5",
+				},
+				body: "# Too many searches",
+			},
+		},
+		{
+			name: "search lookalike path keeps the headers deadline",
+			request: get(`${host}/.well-known/searchx?q=price`),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results for: price", {
+				headerDelayMs: 150,
+			}),
+		},
+		{
+			name: "search subpath keeps the headers deadline",
+			request: get(`${host}/.well-known/search/x?q=price`),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results for: price", {
+				headerDelayMs: 150,
+			}),
+		},
 	];
 }
+
+const searchRules = (deadlines: Record<string, unknown> = {}) =>
+	rulesAnswer(
+		{ deadlines: { headersMs: 50, bodyMs: 200, askMs: 600, ...deadlines } },
+		{
+			agentPages: {
+				enabled: true,
+				paths: [
+					"/.well-known/search",
+					"/.well-known/searchx",
+					"/.well-known/search/x",
+				],
+			},
+		},
+	);
 
 async function readFake(
 	answer: FakeAnswer,

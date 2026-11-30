@@ -16,6 +16,9 @@ const PAGES_URL = `${API_URL}/api/v2/agent-traffic/serve/${INGEST_TOKEN}/pages`;
 const HOST = "www.example.com";
 const SITE_URL = `${PAGES_URL}/${HOST}`;
 const ASK_URL = `${SITE_URL}/ask`;
+const SEARCH_PATH = "/.well-known/search";
+const SEARCH_URL = `${SITE_URL}${SEARCH_PATH}`;
+const SEARCH_LOOKALIKES = ["/.well-known/search/x", "/.well-known/searchx"];
 const ORIGIN_HOST = "origin-bucket.s3.amazonaws.com";
 const PREFIX = "/__waniwani-agent/";
 
@@ -49,7 +52,15 @@ function siteRules(deadlines: Record<string, unknown> = {}) {
 				blockedUserAgentTokens: ["gptbot"],
 				agentPages: {
 					enabled: true,
-					paths: ["/", "/pricing", "/ask", "/llms.txt", ...JSON_FILES],
+					paths: [
+						"/",
+						"/pricing",
+						"/ask",
+						"/llms.txt",
+						SEARCH_PATH,
+						...SEARCH_LOOKALIKES,
+						...JSON_FILES,
+					],
 				},
 			},
 		],
@@ -402,6 +413,120 @@ describe("serveAgentPage: the /ask deadline", () => {
 				[`${SITE_URL}${path}`]: delayed(150, textAnswer("# Page")),
 			});
 			expect(await serve(agentRequest(path))).toBeNull();
+		},
+	);
+});
+
+describe("serveAgentPage: the /.well-known/search deadline", () => {
+	const SEARCH_ANSWER = "# Search results for: price\n\n## /pricing";
+	const searchAnswer = (
+		init: { status?: number; headers?: Record<string, string> } = {},
+	) =>
+		answer(SEARCH_ANSWER, {
+			status: init.status,
+			headers: {
+				"content-type": "text/markdown; charset=utf-8",
+				...init.headers,
+			},
+		});
+
+	it("serves a search that answers after headersMs but within askMs", async () => {
+		const { serve } = await setup({
+			[RULES_URL]: rulesWith({ askMs: 400 }),
+			[`${SEARCH_URL}?q=price`]: delayed(150, searchAnswer()),
+		});
+		const response = await serve(agentRequest(`${SEARCH_PATH}?q=price`));
+		expect(response?.status).toBe(200);
+		expect(response?.headers.get("x-waniwani-agent-page")).toBe("hit");
+		expect(await response?.text()).toBe(SEARCH_ANSWER);
+	});
+
+	it("waits past headersMs for a slow search when the rules have no askMs", async () => {
+		const { serve } = await setup({
+			[`${SEARCH_URL}?q=price`]: delayed(150, searchAnswer()),
+		});
+		const response = await serve(agentRequest(`${SEARCH_PATH}?q=price`));
+		expect(response?.status).toBe(200);
+		expect(await response?.text()).toBe(SEARCH_ANSWER);
+	});
+
+	it("falls back to the origin and aborts the fetch when a search misses askMs", async () => {
+		let aborted = false;
+		const { serve } = await setup({
+			[RULES_URL]: rulesWith({ askMs: 100 }),
+			[`${SEARCH_URL}?q=price`]: (url, init) => {
+				init?.signal?.addEventListener("abort", () => {
+					aborted = true;
+				});
+				return delayed(400, searchAnswer())(url, init);
+			},
+		});
+		const started = Date.now();
+		expect(await serve(agentRequest(`${SEARCH_PATH}?q=price`))).toBeNull();
+		expect(Date.now() - started).toBeLessThan(350);
+		expect(aborted).toBe(true);
+	});
+
+	it("sends the query string to the service unchanged", async () => {
+		const query = "q=price%20plans%3F&lang=fr&q=%E2%82%AC";
+		const url = `${SEARCH_URL}?${query}`;
+		const { serve, pageCalls } = await setup({ [url]: searchAnswer() });
+		const response = await serve(agentRequest(`${SEARCH_PATH}?${query}`));
+		expect(response?.status).toBe(200);
+		expect(pageCalls().map((call) => call.url)).toEqual([url]);
+		expect(pageCalls()[0]?.init?.method).toBeUndefined();
+	});
+
+	it("falls back to the origin on a 429 from the service", async () => {
+		const { serve } = await setup({
+			[`${SEARCH_URL}?q=price`]: searchAnswer({
+				status: 429,
+				headers: { "retry-after": "9" },
+			}),
+		});
+		expect(await serve(agentRequest(`${SEARCH_PATH}?q=price`))).toBeNull();
+	});
+
+	it("falls back to the origin on a slow 429 that comes within askMs", async () => {
+		const { serve } = await setup({
+			[RULES_URL]: rulesWith({ askMs: 400 }),
+			[`${SEARCH_URL}?q=price`]: delayed(
+				150,
+				searchAnswer({ status: 429, headers: { "retry-after": "9" } }),
+			),
+		});
+		expect(await serve(agentRequest(`${SEARCH_PATH}?q=price`))).toBeNull();
+	});
+
+	it("gives POST /.well-known/search to the origin with no page fetch", async () => {
+		const { serve, pageCalls } = await setup({ [SEARCH_URL]: searchAnswer() });
+		expect(
+			await serve(
+				agentRequest(SEARCH_PATH, { method: "POST", body: ASK_BODY }),
+			),
+		).toBeNull();
+		expect(pageCalls()).toEqual([]);
+	});
+
+	it.each(SEARCH_LOOKALIKES)(
+		"keeps headersMs for %s when the rules have a longer askMs",
+		async (path) => {
+			const { serve } = await setup({
+				[RULES_URL]: rulesWith({ askMs: 400 }),
+				[`${SITE_URL}${path}?q=price`]: delayed(150, searchAnswer()),
+			});
+			expect(await serve(agentRequest(`${path}?q=price`))).toBeNull();
+		},
+	);
+
+	it.each(SEARCH_LOOKALIKES)(
+		"serves %s when it answers within headersMs",
+		async (path) => {
+			const { serve } = await setup({
+				[RULES_URL]: rulesWith({ askMs: 400 }),
+				[`${SITE_URL}${path}?q=price`]: searchAnswer(),
+			});
+			expect((await serve(agentRequest(`${path}?q=price`)))?.status).toBe(200);
 		},
 	);
 });
