@@ -2114,6 +2114,215 @@
 					"body": "{}"
 				}
 			}
+		},
+		{
+			"name": "search get slower than headers but within ask deadline",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/search?q=price%20plans&lang=fr",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":200,\"askMs\":600},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/.well-known/search\",\"/.well-known/searchx\",\"/.well-known/search/x\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Search results for: price plans",
+				"headerDelayMs": 150
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case54",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/markdown; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "# Search results for: price plans"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/search?q=price%20plans&lang=fr",
+					"method": "GET",
+					"headers": {
+						"accept": "text/html",
+						"x-waniwani-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+						"x-waniwani-relay": "0.7.3"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "search get slower than ask deadline is null",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/search?q=price",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":200,\"askMs\":100},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/.well-known/search\",\"/.well-known/searchx\",\"/.well-known/search/x\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Search results for: price",
+				"headerDelayMs": 300
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case55",
+			"expected": {
+				"answer": null,
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/search?q=price",
+					"method": "GET",
+					"headers": {
+						"accept": "text/html",
+						"x-waniwani-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+						"x-waniwani-relay": "0.7.3"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "search 429 is null",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/search?q=price",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":200,\"askMs\":600},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/.well-known/search\",\"/.well-known/searchx\",\"/.well-known/search/x\"]}}]}}"
+			},
+			"pageService": {
+				"status": 429,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8",
+					"retry-after": "5"
+				},
+				"body": "# Too many searches"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case56",
+			"expected": {
+				"answer": null,
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/search?q=price",
+					"method": "GET",
+					"headers": {
+						"accept": "text/html",
+						"x-waniwani-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+						"x-waniwani-relay": "0.7.3"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "search lookalike path keeps the headers deadline",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/searchx?q=price",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":200,\"askMs\":600},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/.well-known/search\",\"/.well-known/searchx\",\"/.well-known/search/x\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Search results for: price",
+				"headerDelayMs": 150
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case57",
+			"expected": {
+				"answer": null,
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/searchx?q=price",
+					"method": "GET",
+					"headers": {
+						"accept": "text/html",
+						"x-waniwani-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+						"x-waniwani-relay": "0.7.3"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "search subpath keeps the headers deadline",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/search/x?q=price",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":200,\"askMs\":600},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/.well-known/search\",\"/.well-known/searchx\",\"/.well-known/search/x\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Search results for: price",
+				"headerDelayMs": 150
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case58",
+			"expected": {
+				"answer": null,
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/search/x?q=price",
+					"method": "GET",
+					"headers": {
+						"accept": "text/html",
+						"x-waniwani-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+						"x-waniwani-relay": "0.7.3"
+					},
+					"body": null
+				}
+			}
 		}
 	]
 }

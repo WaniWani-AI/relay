@@ -318,6 +318,9 @@ export function prefersMarkdown(accept: string): boolean {
 
 export const ASK_PATH = "/ask";
 
+/** Cloudflare's search path. The service searches before it answers, like `/ask`. */
+export const SEARCH_PATH = "/.well-known/search";
+
 /** The paths the service answers with JSON. Every other path must answer `text/*`. */
 const JSON_PATHS = new Set([
 	ASK_PATH,
@@ -355,7 +358,7 @@ export type AgentPage = {
 
 /**
  * Fetches the stored page in the agent's format within both deadlines and the size cap, or null. The home page URL has no trailing slash, which the app would answer with a redirect.
- * `/ask` waits `askMs` for the headers, since the service searches before it answers.
+ * `/ask` and `/.well-known/search` wait `askMs` for the headers, since the service searches before it answers.
  * A 429 for `/ask` comes back with its `Retry-After`, so the agent sees the rate limit. Any other answer that is not a 200 gives null.
  */
 export async function fetchAgentPage(
@@ -381,7 +384,7 @@ export async function fetchAgentPage(
 	try {
 		const response = await within(
 			fetch(`${rules.pagesUrl}/${page.hostname}${path}${search}`, init),
-			page.path === ASK_PATH
+			page.path === ASK_PATH || page.path === SEARCH_PATH
 				? rules.deadlines.askMs
 				: rules.deadlines.headersMs,
 		);

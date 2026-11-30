@@ -20,6 +20,7 @@ namespace Waniwani.Relay
         public const long SiteRulesRetryMs = 5_000;
         public const int AskMaxBodyBytes = 16_384;
         public const string AskPath = "/ask";
+        public const string SearchPath = "/.well-known/search";
         public const string UsApiUrl = "https://app.waniwani.ai";
         public const string EuApiUrl = "https://eu.app.waniwani.ai";
     }
@@ -109,7 +110,7 @@ namespace Waniwani.Relay
                             request.Content = new ByteArrayContent(page.Body);
                             request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
                         }
-                        var headersDeadline = ToTimeSpan(ask ? rules.AskMs : rules.HeadersMs);
+                        var headersDeadline = ToTimeSpan(ask || page.Path == Settings.SearchPath ? rules.AskMs : rules.HeadersMs);
                         var sending = http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel.Token);
                         var first = await Task.WhenAny(sending, Task.Delay(headersDeadline)).ConfigureAwait(false);
                         if (first != sending)
