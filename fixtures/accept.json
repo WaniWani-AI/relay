@@ -1,5 +1,5 @@
 {
-	"relayVersion": "0.7.3",
+	"relayVersion": "0.7.4",
 	"cases": [
 		{
 			"accept": "",
@@ -190,6 +190,76 @@
 			"accept": "text/markdown;q=0.5;level=2",
 			"pageFormat": "markdown",
 			"prefersMarkdown": true
+		},
+		{
+			"accept": "text/markdown;q=0.50 , */*;q=0.1",
+			"pageFormat": "markdown",
+			"prefersMarkdown": true
+		},
+		{
+			"accept": "application/json;q=0.9",
+			"pageFormat": "html",
+			"prefersMarkdown": false
+		},
+		{
+			"accept": "text/plain;q=0.50, */*;q=0.1, application/json;q=0.5, text/plain;q=0.9",
+			"pageFormat": "html",
+			"prefersMarkdown": false
+		},
+		{
+			"accept": "text/plain;q=0,text/markdown;q=0.50,application/json;q=0.50",
+			"pageFormat": "markdown",
+			"prefersMarkdown": true
+		},
+		{
+			"accept": "text/plain;q=1.0,application/json;q=0.50,text/markdown;q=0.1,text/html;q=1",
+			"pageFormat": "markdown",
+			"prefersMarkdown": false
+		},
+		{
+			"accept": "text/*;q=0.50 , application/json;q=0 , text/*;q=1.0",
+			"pageFormat": "html",
+			"prefersMarkdown": false
+		},
+		{
+			"accept": "text/markdown;q=1.0, text/html;q=1",
+			"pageFormat": "markdown",
+			"prefersMarkdown": true
+		},
+		{
+			"accept": "application/json;q=1.0",
+			"pageFormat": "html",
+			"prefersMarkdown": false
+		},
+		{
+			"accept": "text/markdown;q=1 , text/plain;q=0.9",
+			"pageFormat": "markdown",
+			"prefersMarkdown": true
+		},
+		{
+			"accept": "text/html;q=1,*/*;q=1.0,text/html",
+			"pageFormat": "html",
+			"prefersMarkdown": false
+		},
+		{
+			"accept": "text/markdown;q=0.50,text/*;q=0.1,text/html;q=0.1,text/html;q=0.50",
+			"pageFormat": "markdown",
+			"prefersMarkdown": true
+		},
+		{
+			"accept": "*/*;q=1",
+			"pageFormat": "html",
+			"prefersMarkdown": false
+		},
+		{
+			"accept": "application/json;q=0.50,text/markdown;q=0.1,application/json;q=0.1,application/json;q=1",
+			"pageFormat": "markdown",
+			"prefersMarkdown": true
+		},
+		{
+			"accept": "application/json;q=0.9, text/html;q=1, text/*;q=0",
+			"pageFormat": "html",
+			"prefersMarkdown": false
 		},
 		{
 			"accept": "*/*;q=0 , text/*;q=0.5 , application/json;q=0.50 , text/*;q=0.9",
@@ -1618,76 +1688,6 @@
 		},
 		{
 			"accept": "text/plain,text/*,text/plain;q=0.1,text/*;q=1.0",
-			"pageFormat": "html",
-			"prefersMarkdown": false
-		},
-		{
-			"accept": "*/*;q=0.1, */*;q=1",
-			"pageFormat": "html",
-			"prefersMarkdown": false
-		},
-		{
-			"accept": "text/markdown;q=0.9",
-			"pageFormat": "markdown",
-			"prefersMarkdown": true
-		},
-		{
-			"accept": "text/plain,application/json;q=0.1",
-			"pageFormat": "html",
-			"prefersMarkdown": false
-		},
-		{
-			"accept": "*/*;q=1.0,text/html;q=0.1,application/json;q=1.0,text/markdown;q=1.0",
-			"pageFormat": "markdown",
-			"prefersMarkdown": true
-		},
-		{
-			"accept": "application/json;q=0.1",
-			"pageFormat": "html",
-			"prefersMarkdown": false
-		},
-		{
-			"accept": "*/*;q=0.5",
-			"pageFormat": "html",
-			"prefersMarkdown": false
-		},
-		{
-			"accept": "text/markdown;q=0.1, text/markdown, text/html;q=1.0",
-			"pageFormat": "markdown",
-			"prefersMarkdown": true
-		},
-		{
-			"accept": "text/plain;q=1",
-			"pageFormat": "html",
-			"prefersMarkdown": false
-		},
-		{
-			"accept": "*/*;q=0.1,text/html;q=0.50,text/plain;q=0.5",
-			"pageFormat": "html",
-			"prefersMarkdown": false
-		},
-		{
-			"accept": "text/html",
-			"pageFormat": "html",
-			"prefersMarkdown": false
-		},
-		{
-			"accept": "text/*,text/*;q=0.50,text/html;q=0.50,text/plain;q=0.5",
-			"pageFormat": "html",
-			"prefersMarkdown": false
-		},
-		{
-			"accept": "application/json;q=0.1",
-			"pageFormat": "html",
-			"prefersMarkdown": false
-		},
-		{
-			"accept": "text/html;q=0.9,text/html,text/markdown;q=0.5",
-			"pageFormat": "markdown",
-			"prefersMarkdown": false
-		},
-		{
-			"accept": "application/json;q=0.1 , text/plain;q=0.5 , text/html;q=0.1",
 			"pageFormat": "html",
 			"prefersMarkdown": false
 		}
