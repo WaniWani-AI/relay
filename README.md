@@ -223,7 +223,7 @@ const request = event.Records[0].cf.request;
 return (await serveAgentPage(request, { key })) ?? request;
 ```
 
-For `QUERY /.well-known/search`, turn on **Include body** on the origin-request trigger. Without the body, `serveAgentPage` sends the request to your origin. This works only if CloudFront passes `QUERY` requests to Lambda@Edge, which is not verified.
+CloudFront answers a `QUERY` request with 403 before Lambda@Edge runs, also when the behavior allows all methods (tested on 3 Dec 2026). On CloudFront, an agent searches your site with `GET /.well-known/search?q=...`.
 
 Only requests that will get an agent page are marked, so crawlers and people share the normal cache entry, and each listed path gets one extra entry. Lambda@Edge has no environment variables, so pass `key`. People never wait on the site rules: the viewer handler loads them only for an AI agent, a request that prefers Markdown, or a request to `/.well-known/search`. A page too large for the 1 MB limit of Lambda@Edge falls through to your origin, and the body goes out as UTF-8 text.
 
