@@ -84,7 +84,7 @@ namespace Waniwani.Relay.AspNetCore
         private static readonly string[] ReadHeaders =
         {
             "user-agent", "referer", "accept", "accept-language", "from", "signature-agent", "signature-input", "signature", "dpop", "sec-ch-ua",
-            "sec-ch-ua-platform", "sec-ch-ua-mobile", "authorization", "x-waniwani-render", "content-length",
+            "sec-ch-ua-platform", "sec-ch-ua-mobile", "authorization", "x-waniwani-render", "content-length", "content-type",
         };
 
         private readonly RequestDelegate _next;

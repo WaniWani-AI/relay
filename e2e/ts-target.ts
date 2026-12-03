@@ -20,8 +20,8 @@ function originAnswer(
 		"content-type": "text/html; charset=utf-8",
 	};
 	const url = new URL(path, "http://origin");
-	if (method === "POST" && url.pathname === "/ask") {
-		return new Response(`ask-origin:${body.byteLength}`, { headers });
+	if (method === "QUERY" && url.pathname === "/.well-known/search") {
+		return new Response(`search-origin:${body.byteLength}`, { headers });
 	}
 	if (method === "POST" && url.pathname === "/form") {
 		const form = new URLSearchParams(new TextDecoder().decode(body));

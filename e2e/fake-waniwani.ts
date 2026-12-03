@@ -73,7 +73,7 @@ export const defaultState = (hostname: string): FakeState => ({
 					"/",
 					"/pricing",
 					"/products/*",
-					"/ask",
+					"/.well-known/search",
 					"/cached",
 					"/llms.txt",
 					"/openapi.json",
@@ -247,14 +247,10 @@ export class FakeWaniwani {
 			const markdown = request.headers.accept === "text/markdown";
 			const answer: PageServiceMode = mode ?? {
 				status: 200,
-				contentType: path.endsWith("/ask")
-					? "application/json"
-					: markdown
-						? "text/markdown; charset=utf-8"
-						: "text/html; charset=utf-8",
-				body: path.endsWith("/ask")
-					? JSON.stringify({ answer: "agent", question: body })
-					: `agent page ${markdown ? "markdown" : "html"} ${pagePath}`,
+				contentType: markdown
+					? "text/markdown; charset=utf-8"
+					: "text/html; charset=utf-8",
+				body: `agent page ${markdown ? "markdown" : "html"} ${pagePath}`,
 				headerDelayMs: 0,
 				retryAfter: null,
 			};

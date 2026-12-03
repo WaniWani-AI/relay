@@ -130,16 +130,16 @@ function serveAgentPage(
 
 `ServeAgentPageOptions` takes `region`, `apiUrl` and `key` from `RelayOptions`.
 
-Serves the agent page of a request: a text-first copy of the page that Waniwani renders and stores. Call it for every request, not only for AI agents. A request that `isAgent` does not match and that does not prefer Markdown returns `null` at once, with no network call, so people never wait on it. This check uses the AI bot list that `isAgent` loaded, and does not start a load of its own. `handleViewerRequest` makes the same check on CloudFront. It returns the page when all of these hold, and `null` otherwise, so your middleware passes the request on to your site:
+Serves the agent page of a request: a text-first copy of the page that Waniwani renders and stores. Call it for every request, not only for AI agents. A request that `isAgent` does not match and that does not prefer Markdown returns `null` at once, with no network call, so people never wait on it. Requests to `/.well-known/search` are the exception, since any client can search. This check uses the AI bot list that `isAgent` loaded, and does not start a load of its own. `handleViewerRequest` makes the same check on CloudFront. It returns the page when all of these hold, and `null` otherwise, so your middleware passes the request on to your site:
 
 - A key is set.
-- The method is `GET` or `HEAD`, or the request is a `POST` to `/ask` (see below).
+- The method is `GET` or `HEAD`, or the request is a `QUERY` to `/.well-known/search` (see below).
 - The request has no `x-waniwani-render` header. Waniwani sends that header when it renders your page.
 - Agent pages are on in Waniwani for the hostname of the request, and its path is in the list of agent page paths. An entry is an exact path such as `/pricing`, or a folder such as `/products/*`, which covers `/products` and every path under it. `*` covers every path.
-- The `User-Agent` belongs to an AI agent that acts for a user, for example `ChatGPT-User` or `Claude-User`, or the client prefers Markdown (see below). Crawlers that collect training data and ask for HTML get your site as usual.
+- The `User-Agent` belongs to an AI agent that acts for a user, for example `ChatGPT-User` or `Claude-User`, or the client prefers Markdown (see below). Crawlers that collect training data and ask for HTML get your site as usual. `/.well-known/search` skips this check: any client gets its answer, always as Markdown.
 - Waniwani sends the stored page in time. The rules and the deadlines come from your Waniwani settings.
 
-You can block AI agents per site in Waniwani. When the `User-Agent` of a `GET` or `HEAD` request from an AI agent, or from a client that prefers Markdown, contains a blocked token, the function answers `403` with the text body `Forbidden`. That check runs before the agent page checks and before the `x-waniwani-render` check, so it works with agent pages off. The response carries `x-waniwani-blocked: 1`, `cache-control: private, no-store` and `vary: user-agent`.
+You can block AI agents per site in Waniwani. When the `User-Agent` of a `GET` or `HEAD` request from an AI agent, of a request from a client that prefers Markdown, or of a request to `/.well-known/search`, contains a blocked token, the function answers `403` with the text body `Forbidden`. That check runs before the agent page checks and before the `x-waniwani-render` check, so it works with agent pages off. The response carries `x-waniwani-blocked: 1`, `cache-control: private, no-store` and `vary: user-agent`.
 
 An agent that acts for a user gets the page as Markdown when its `Accept` header lists `text/markdown` with a `q` above 0. It gets the page as HTML in all other cases, including when it sends `*/*` or no `Accept` header.
 
@@ -147,9 +147,9 @@ Any other client, a person's browser or a script, gets the Markdown page only wh
 
 The page response carries the stored content type, `x-waniwani-agent-page: hit`, `cache-control: private, no-store` and `vary: user-agent, accept`. A `HEAD` request gets the same headers with no body.
 
-The relay asks Waniwani for the page with the query string of the request, so `/llms.txt?goal=pricing` and `/ask?query=...` reach Waniwani as they came. It sends the `User-Agent` of the request in an `x-waniwani-agent` header. A page must come back as `text/*`. `/ask` and the JSON agent files (`/.well-known/ai-catalog.json`, `/openapi.json`, `/.well-known/mcp.json` and `/.well-known/mcp/server-card.json`) can also come back as `application/json`.
+The relay asks Waniwani for the page with the query string of the request, so `/llms.txt?goal=pricing` and `/.well-known/search?q=...` reach Waniwani as they came. It sends the `User-Agent` of the request in an `x-waniwani-agent` header. A page must come back as `text/*`. The JSON agent files (`/.well-known/ai-catalog.json`, `/openapi.json`, `/.well-known/mcp.json` and `/.well-known/mcp/server-card.json`) can also come back as `application/json`.
 
-`/ask` is the [NLWeb](https://github.com/nlweb-ai/NLWeb) endpoint of your site, on when `/ask` is in the agent page paths. It takes `GET /ask?query=...` and `POST /ask` with a JSON body. The relay forwards a `POST` body of up to 16 KB to Waniwani and reads it from a copy of the request, so your origin still gets the body when the relay returns `null`. A larger body, or a `POST` to any other path, goes to your origin. Waniwani searches your site before it answers `/ask`, so the relay waits up to 3 seconds for that answer, or the `askMs` deadline from your settings. Pages keep their shorter deadline. When Waniwani limits the questions of your site, the agent gets the `429` with its `Retry-After` header. Any other answer that is not a `200` gives `null`, for `/ask` and for pages. The settings load on the first call, with a 300 ms limit, and stay in memory for 60 seconds. After that the relay keeps serving the cached settings while it loads new ones in the background. The function never throws, and the promise never rejects.
+`/.well-known/search` is the site search for agents, on when search is on in Waniwani for your site. It takes `GET /.well-known/search?q=...`, and an HTTP `QUERY` request with the question in the body: the raw question with `Content-Type: text/plain`, or `{"q":"..."}` with `Content-Type: application/json`. The relay forwards a `QUERY` body of up to 16 KB to Waniwani as a `QUERY` with the same content type, and reads it from a copy of the request, so your origin still gets the body when the relay returns `null`. An empty or larger body, and a `POST` to any path, go to your origin. Waniwani searches your site before it answers, so the relay waits up to 3 seconds for that answer, or the `askMs` deadline from your settings. Pages keep their shorter deadline. When Waniwani limits the searches of your site, the client gets the `429` with its `Retry-After` header. Any other answer that is not a `200` gives `null`, for search and for pages. The settings load on the first call, with a 300 ms limit, and stay in memory for 60 seconds. After that the relay keeps serving the cached settings while it loads new ones in the background. The function never throws, and the promise never rejects.
 
 On Vercel, in `middleware.ts`:
 
@@ -223,9 +223,9 @@ const request = event.Records[0].cf.request;
 return (await serveAgentPage(request, { key })) ?? request;
 ```
 
-For `POST /ask`, turn on **Include body** on the origin-request trigger and allow `POST` in the cache behavior. Without the body, `serveAgentPage` sends the request to your origin.
+For `QUERY /.well-known/search`, turn on **Include body** on the origin-request trigger. Without the body, `serveAgentPage` sends the request to your origin. This works only if CloudFront passes `QUERY` requests to Lambda@Edge, which is not verified.
 
-Only requests that will get an agent page are marked, so crawlers and people share the normal cache entry, and each listed path gets one extra entry. Lambda@Edge has no environment variables, so pass `key`. People never wait on the site rules: the viewer handler loads them only for an AI agent or a request that prefers Markdown. A page too large for the 1 MB limit of Lambda@Edge falls through to your origin, and the body goes out as UTF-8 text.
+Only requests that will get an agent page are marked, so crawlers and people share the normal cache entry, and each listed path gets one extra entry. Lambda@Edge has no environment variables, so pass `key`. People never wait on the site rules: the viewer handler loads them only for an AI agent, a request that prefers Markdown, or a request to `/.well-known/search`. A page too large for the 1 MB limit of Lambda@Edge falls through to your origin, and the body goes out as UTF-8 text.
 
 ## Dependencies
 

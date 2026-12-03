@@ -533,7 +533,7 @@ const defaultScenarios: Scenario[] = [
 	},
 	{
 		id: "P4",
-		title: "POST /ask at the body cap and above it",
+		title: "QUERY /.well-known/search at the body cap and above it",
 		run: async (context) => {
 			const atCap = JSON.stringify({ q: "x".repeat(16_384 - 8) });
 			check(
@@ -541,47 +541,49 @@ const defaultScenarios: Scenario[] = [
 				"P4: the test body has the wrong size",
 			);
 			const first = await send({
-				method: "POST",
-				path: "/ask",
-				headers: { "user-agent": CHATGPT, "content-type": "application/json" },
+				method: "QUERY",
+				path: "/.well-known/search",
+				headers: { "user-agent": BROWSER, "content-type": "application/json" },
 				body: atCap,
 			});
 			expectAgentPage(first, "P4 at the cap");
 			const sent = context.fake.pageRequests.at(-1);
 			check(
-				sent?.method === "POST" && sent.body === atCap,
+				sent?.method === "QUERY" &&
+					sent.body === atCap &&
+					sent.headers["content-type"] === "application/json",
 				"P4: the page service did not get the whole body",
 			);
 			const over = `${atCap} `;
 			const second = await send({
-				method: "POST",
-				path: "/ask",
-				headers: { "user-agent": CHATGPT, "content-type": "application/json" },
+				method: "QUERY",
+				path: "/.well-known/search",
+				headers: { "user-agent": BROWSER, "content-type": "application/json" },
 				body: over,
 			});
 			expectOrigin(second, "P4 over the cap");
 			check(
-				second.body === `ask-origin:${Buffer.byteLength(over)}`,
+				second.body === `search-origin:${Buffer.byteLength(over)}`,
 				`P4: the site read ${second.body}`,
 			);
 		},
 	},
 	{
 		id: "P5",
-		title: "The page service rate limits /ask",
+		title: "The page service rate limits /.well-known/search",
 		run: async (context) => {
 			context.fake.state.pageService = {
 				status: 429,
-				contentType: "application/json",
-				body: '{"error":"slow down"}',
+				contentType: "text/markdown; charset=utf-8",
+				body: "# Slow down",
 				headerDelayMs: 0,
 				retryAfter: "30",
 			};
 			const reply = await send({
-				method: "POST",
-				path: "/ask",
-				headers: { "user-agent": CHATGPT, "content-type": "application/json" },
-				body: '{"q":"x"}',
+				method: "QUERY",
+				path: "/.well-known/search",
+				headers: { "user-agent": CHATGPT, "content-type": "text/plain" },
+				body: "price",
 			});
 			check(reply.status === 429, `P5: status is ${reply.status}`);
 			check(
@@ -646,16 +648,16 @@ const defaultScenarios: Scenario[] = [
 				retryAfter: null,
 			};
 			const body = '{"q":"what is the price?"}';
-			const ask = await send({
-				method: "POST",
-				path: "/ask",
+			const search = await send({
+				method: "QUERY",
+				path: "/.well-known/search",
 				headers: { "user-agent": CHATGPT, "content-type": "application/json" },
 				body,
 			});
-			expectOrigin(ask, "P8 ask");
+			expectOrigin(search, "P8 search");
 			check(
-				ask.body === `ask-origin:${Buffer.byteLength(body)}`,
-				`P8: the site read ${ask.body}`,
+				search.body === `search-origin:${Buffer.byteLength(body)}`,
+				`P8: the site read ${search.body}`,
 			);
 		},
 	},

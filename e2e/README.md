@@ -11,7 +11,7 @@ The runner starts:
 - a fake Waniwani server on port 4600, with the agent rules, the site rules, the ingest endpoint and the agent page service. Point the site at it with `Waniwani:BaseUrl`.
 - a proxy on port 8081 that acts like a CDN. It connects to the site from `--proxy-source` (default `127.0.0.2`) and adds the client IP to `X-Forwarded-For`. Configure the site with `ClientIpHeader=X-Forwarded-For` and `TrustedProxies=127.0.0.2`.
 
-The site must answer each path with HTML and the header `x-origin: 1`, `POST /ask` with `ask-origin:<body bytes>`, and `POST /form` with `form:<name field>`. It must serve `/llms.txt` as a static file. `dotnet/samples/SampleSite` is such a site for IIS.
+The site must answer each path with HTML and the header `x-origin: 1`, `QUERY /.well-known/search` with `search-origin:<body bytes>`, and `POST /form` with `form:<name field>`. It must serve `/llms.txt` as a static file. `dotnet/samples/SampleSite` is such a site for IIS.
 
 | Option                                                                                             | Use                                                                                                                                        |
 | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |

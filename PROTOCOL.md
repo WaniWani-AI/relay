@@ -26,7 +26,7 @@ The ingest token goes in URLs. The org key never leaves the server. If the key i
 | Agent rules | `GET {api}/api/v2/agent-traffic/rules` | `{ "data": { "version": 1, "tokens": [...], "ipRanges": [{ "ipv4": [...], "ipv6": [...] }] } }` |
 | Site rules | `GET {api}/api/v2/agent-traffic/serve/{ingestToken}/rules` | `{ "data": <site rules> }`. Cases: `fixtures/site-rules.json`. |
 | Ingest | `POST {api}/api/v2/agent-traffic/ingest/middleware/{ingestToken}` with `content-type: application/json` and body `{ "requests": [<record>] }` | 2xx |
-| Agent page | `GET` or `POST {pagesUrl}/{hostname}{path}?{query}` | 200 with the page, or 429 for `/ask` |
+| Agent page | `GET` or `QUERY {pagesUrl}/{hostname}{path}?{query}` | 200 with the page, or 429 for `/.well-known/search` |
 
 ### Agent rules
 
@@ -125,16 +125,16 @@ Cases: `fixtures/record.json`. They leave out `occurredAt`, `sourceEventId`, `us
 
 Cases: `fixtures/serve.json`, `fixtures/accept.json` and `fixtures/paths.json`.
 
-1. Only `GET`, `HEAD`, and `POST` on the path `/ask` can get an answer. The request must be from an agent, or from a client that prefers Markdown.
+1. Only `GET`, `HEAD`, and `QUERY` on the path `/.well-known/search` can get an answer. On `/.well-known/search`, any client can get an answer. On every other path, the request must be from an agent, or from a client that prefers Markdown. Give a `POST` on any path to the site.
 2. Find the site for the hostname in the site rules.
 3. If the lowercase `user-agent` contains a blocked token of the site, answer 403. This applies also to a request with `x-waniwani-render`.
 4. A request with `x-waniwani-render` comes from the Waniwani page renderer. Give it to the site.
 5. The site must have agent pages on, and the path must agree with a pattern. Remove trailing slashes from the path first, except for the root. `/products/*` agrees with `/products` and all paths below it. `*` and `/*` agree with all paths.
-6. A user agent that contains a token from `userAgentTokens` gets the format that it asks for: Markdown when `accept` names `text/markdown` with a q above 0, else HTML. Another client gets Markdown only when it prefers Markdown. That is, `text/markdown` has a q above 0 and not lower than the most specific range that covers `text/html`. Parse q like JavaScript `Number()`. A value that is not finite counts as 0.
-7. For `POST /ask`, read the body. If it is empty, or longer than 16,384 bytes, give the request to the site. The site must still be able to read the body.
-8. Fetch the page. Send `accept: text/markdown` or `accept: text/html`, `x-waniwani-relay: <version>`, and `x-waniwani-agent: <user agent>` when the user agent is not empty. For `/ask`, send the body with `content-type: application/json`. The root path has no slash after the hostname.
-9. Wait `headersMs` for the headers (`askMs` for `/ask` and `/.well-known/search`, default 3000), then `bodyMs` for the body. The body must not be longer than `maxBodyBytes`.
-10. Accept only a 200 with a `text/*` content type, or `application/json` on `/ask`, `/.well-known/ai-catalog.json`, `/openapi.json`, `/.well-known/mcp.json` and `/.well-known/mcp/server-card.json`. On `/ask`, also pass a 429 with its `retry-after`.
+6. On `/.well-known/search`, the format is always Markdown. On other paths, a user agent that contains a token from `userAgentTokens` gets the format that it asks for: Markdown when `accept` names `text/markdown` with a q above 0, else HTML. Another client gets Markdown only when it prefers Markdown. That is, `text/markdown` has a q above 0 and not lower than the most specific range that covers `text/html`. Parse q like JavaScript `Number()`. A value that is not finite counts as 0.
+7. For `QUERY` on `/.well-known/search`, read the body within `bodyMs`. If it is empty, longer than 16,384 bytes, or slower than `bodyMs`, give the request to the site. The site must still be able to read the body. On CloudFront, the origin-request trigger needs "Include body". CloudFront support depends on CloudFront passing `QUERY` to Lambda@Edge, which is not verified.
+8. Fetch the page. Send `accept: text/markdown` or `accept: text/html`, `x-waniwani-relay: <version>`, and `x-waniwani-agent: <user agent>` when the user agent is not empty. For `QUERY`, send it as a `QUERY` with the same body and the `content-type` of the client, or `text/plain` when the client sent none. A `HEAD` is fetched as a `GET`. The root path has no slash after the hostname.
+9. Wait `headersMs` for the headers (`askMs` for `/.well-known/search`, default 3000), then `bodyMs` for the body. The body must not be longer than `maxBodyBytes`.
+10. Accept only a 200 with a `text/*` content type, or `application/json` on `/.well-known/ai-catalog.json`, `/openapi.json`, `/.well-known/mcp.json` and `/.well-known/mcp/server-card.json`. On `/.well-known/search`, also pass a 429 with its `retry-after`, for any method.
 11. The answer has the content type of the page, `x-waniwani-agent-page: hit`, `cache-control: private, no-store` and `vary: user-agent, accept`. A 403 has `content-type: text/plain; charset=utf-8`, `x-waniwani-blocked: 1`, `cache-control: private, no-store`, `vary: user-agent` and the body `Forbidden`. A `HEAD` gets no body.
 
 In all other cases, and after any error or timeout, the site gives its usual response.

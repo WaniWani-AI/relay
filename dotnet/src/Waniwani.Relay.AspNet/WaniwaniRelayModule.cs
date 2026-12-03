@@ -21,7 +21,7 @@ namespace Waniwani.Relay.AspNet
         private static readonly object Gate = new object();
         private static Relay? _relay;
 
-        private static readonly string[] ReadHeaders = CappedHeaders().Concat(new[] { "x-waniwani-render", "content-length" }).ToArray();
+        private static readonly string[] ReadHeaders = CappedHeaders().Concat(new[] { "x-waniwani-render", "content-length", "content-type" }).ToArray();
 
         private static IEnumerable<string> CappedHeaders()
         {
