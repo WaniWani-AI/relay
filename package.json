@@ -1,6 +1,6 @@
 {
 	"name": "@waniwani/relay",
-	"version": "0.7.4",
+	"version": "0.7.5",
 	"description": "Records AI agent visits to your website from your middleware and posts them to WaniWani. Open source, so your security team can read every line.",
 	"type": "module",
 	"main": "./dist/index.js",
