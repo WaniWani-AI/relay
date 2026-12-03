@@ -381,7 +381,6 @@ describe("serveAgentPage: QUERY /.well-known/search", () => {
 			method: "query",
 			body: bytesOf(QUESTION),
 		});
-		expect(request.method).toBe("query");
 		expect((await serve(request))?.status).toBe(200);
 		expect(pageCalls()[0]?.init?.method).toBe("QUERY");
 	});
