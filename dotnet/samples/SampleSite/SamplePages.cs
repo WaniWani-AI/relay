@@ -16,13 +16,13 @@ namespace SampleSite
             var response = context.Response;
             response.AppendHeader("x-origin", "1");
             var path = request.Path;
-            if (request.HttpMethod == "POST" && path == "/ask")
+            if (request.HttpMethod == "QUERY" && path == "/.well-known/search")
             {
                 using (var reader = new StreamReader(request.InputStream, Encoding.UTF8))
                 {
                     var body = reader.ReadToEnd();
                     response.ContentType = "text/plain";
-                    response.Write("ask-origin:" + Encoding.UTF8.GetByteCount(body));
+                    response.Write("search-origin:" + Encoding.UTF8.GetByteCount(body));
                 }
                 return;
             }

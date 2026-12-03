@@ -69,7 +69,7 @@ namespace Waniwani.Relay
         /// <summary>The address of the peer, for example <c>REMOTE_ADDR</c>.</summary>
         public string RemoteAddress { get; }
 
-        /// <summary>Reads the request body for <c>POST /ask</c> and leaves it readable for the site. Returns null when the body is longer than <c>maxBytes</c> or slower than the deadline.</summary>
+        /// <summary>Reads the request body for a <c>QUERY</c> on <c>/.well-known/search</c> and leaves it readable for the site. Returns null when the body is longer than <c>maxBytes</c> or slower than the deadline.</summary>
         public Func<int, TimeSpan, Task<byte[]?>>? ReadBody { get; set; }
 
         internal bool? Agent { get; set; }
@@ -427,7 +427,7 @@ namespace Waniwani.Relay
             }
         }
 
-        /// <summary>The 403 block, the stored agent page, the <c>/ask</c> rate limit, or null. Null means the site gives its usual response.</summary>
+        /// <summary>The 403 block, the stored agent page, the search rate limit, or null. Null means the site gives its usual response.</summary>
         public async Task<RelayAnswer?> ServeAgentPageAsync(RelayRequest request)
         {
             Use(ServeAgentPageName);
@@ -457,13 +457,14 @@ namespace Waniwani.Relay
         {
             var method = request.Method.ToUpperInvariant();
             var path = Paths.Normalize(request.Path.Length == 0 ? "/" : request.Path);
-            var ask = method == "POST" && path == Settings.AskPath;
+            var search = path == Settings.SearchPath;
+            var searchQuery = method == "QUERY" && search;
             var accept = request.Headers.TryGetValue("accept", out var a) ? a : string.Empty;
-            if (!(method == "GET" || method == "HEAD" || ask))
+            if (!(method == "GET" || method == "HEAD" || searchQuery))
             {
                 return null;
             }
-            if (!(request.Agent ?? MatchesAgent(request)) && !Accept.PrefersMarkdown(accept))
+            if (!search && !(request.Agent ?? MatchesAgent(request)) && !Accept.PrefersMarkdown(accept))
             {
                 return null;
             }
@@ -493,7 +494,11 @@ namespace Waniwani.Relay
                 return null;
             }
             PageFormat format;
-            if (rules.UserAgentTokens.Any(token => userAgent.IndexOf(token, StringComparison.Ordinal) >= 0))
+            if (search)
+            {
+                format = PageFormat.Markdown;
+            }
+            else if (rules.UserAgentTokens.Any(token => userAgent.IndexOf(token, StringComparison.Ordinal) >= 0))
             {
                 format = Accept.PageFormatOf(accept);
             }
@@ -505,14 +510,16 @@ namespace Waniwani.Relay
             {
                 return null;
             }
-            byte[]? body = null;
-            if (ask)
+            SearchBody? body = null;
+            if (searchQuery)
             {
-                body = await ReadAskBodyAsync(request, rules).ConfigureAwait(false);
-                if (body == null)
+                var bytes = await ReadSearchBodyAsync(request, rules).ConfigureAwait(false);
+                if (bytes == null)
                 {
                     return null;
                 }
+                var contentType = request.Headers.TryGetValue("content-type", out var c) && c.Length > 0 ? c : "text/plain";
+                body = new SearchBody(bytes, contentType);
             }
             var page = await AgentPages.FetchAsync(_http, rules, new AgentPageRequest(hostname, path, request.Query, format, rawUserAgent, body), RelayVersion).ConfigureAwait(false);
             if (page == null)
@@ -534,9 +541,9 @@ namespace Waniwani.Relay
             return new RelayAnswer(page.Status, headers, method == "HEAD" ? null : page.Body);
         }
 
-        private static async Task<byte[]?> ReadAskBodyAsync(RelayRequest request, SiteRules rules)
+        private static async Task<byte[]?> ReadSearchBodyAsync(RelayRequest request, SiteRules rules)
         {
-            if (request.Headers.TryGetValue("content-length", out var length) && JsNumber.Parse(length) > Settings.AskMaxBodyBytes)
+            if (request.Headers.TryGetValue("content-length", out var length) && JsNumber.Parse(length) > Settings.SearchMaxBodyBytes)
             {
                 return null;
             }
@@ -544,7 +551,7 @@ namespace Waniwani.Relay
             {
                 return null;
             }
-            var body = await request.ReadBody(Settings.AskMaxBodyBytes, TimeSpan.FromMilliseconds(Math.Min(rules.BodyMs, int.MaxValue))).ConfigureAwait(false);
+            var body = await request.ReadBody(Settings.SearchMaxBodyBytes, TimeSpan.FromMilliseconds(Math.Min(rules.BodyMs, int.MaxValue))).ConfigureAwait(false);
             return body != null && body.Length > 0 ? body : null;
         }
 

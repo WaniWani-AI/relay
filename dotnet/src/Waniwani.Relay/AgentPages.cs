@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -18,8 +17,7 @@ namespace Waniwani.Relay
         public const int SiteRulesTimeoutMs = 300;
         public const long SiteRulesRefreshMs = 60_000;
         public const long SiteRulesRetryMs = 5_000;
-        public const int AskMaxBodyBytes = 16_384;
-        public const string AskPath = "/ask";
+        public const int SearchMaxBodyBytes = 16_384;
         public const string SearchPath = "/.well-known/search";
         public const string UsApiUrl = "https://app.waniwani.ai";
         public const string EuApiUrl = "https://eu.app.waniwani.ai";
@@ -37,9 +35,21 @@ namespace Waniwani.Relay
         public long NowMs => Watch.ElapsedMilliseconds;
     }
 
+    internal sealed class SearchBody
+    {
+        public SearchBody(byte[] bytes, string contentType)
+        {
+            Bytes = bytes;
+            ContentType = contentType;
+        }
+
+        public byte[] Bytes { get; }
+        public string ContentType { get; }
+    }
+
     internal sealed class AgentPageRequest
     {
-        public AgentPageRequest(string hostname, string path, string query, PageFormat format, string userAgent, byte[]? body)
+        public AgentPageRequest(string hostname, string path, string query, PageFormat format, string userAgent, SearchBody? body)
         {
             Hostname = hostname;
             Path = path;
@@ -54,7 +64,7 @@ namespace Waniwani.Relay
         public string Query { get; }
         public PageFormat Format { get; }
         public string UserAgent { get; }
-        public byte[]? Body { get; }
+        public SearchBody? Body { get; }
     }
 
     internal sealed class AgentPage
@@ -75,9 +85,11 @@ namespace Waniwani.Relay
 
     internal static class AgentPages
     {
+        private static readonly HttpMethod QueryMethod = new HttpMethod("QUERY");
+
         private static readonly HashSet<string> JsonPaths = new HashSet<string>(StringComparer.Ordinal)
         {
-            Settings.AskPath, "/.well-known/ai-catalog.json", "/openapi.json", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json",
+            "/.well-known/ai-catalog.json", "/openapi.json", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json",
         };
 
         private static bool ServableType(string path, string contentType)
@@ -92,12 +104,12 @@ namespace Waniwani.Relay
             var path = page.Path == "/" ? string.Empty : page.Path;
             var search = page.Query.Length == 0 ? string.Empty : "?" + page.Query;
             var url = rules.PagesUrl + "/" + page.Hostname + path + search;
-            var ask = page.Path == Settings.AskPath;
+            var searchPath = page.Path == Settings.SearchPath;
             using (var cancel = new CancellationTokenSource())
             {
                 try
                 {
-                    using (var request = new HttpRequestMessage(page.Body != null ? HttpMethod.Post : HttpMethod.Get, url))
+                    using (var request = new HttpRequestMessage(page.Body != null ? QueryMethod : HttpMethod.Get, url))
                     {
                         request.Headers.TryAddWithoutValidation("accept", page.Format == PageFormat.Markdown ? "text/markdown" : "text/html");
                         request.Headers.TryAddWithoutValidation("x-waniwani-relay", relayVersion);
@@ -107,10 +119,10 @@ namespace Waniwani.Relay
                         }
                         if (page.Body != null)
                         {
-                            request.Content = new ByteArrayContent(page.Body);
-                            request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+                            request.Content = new ByteArrayContent(page.Body.Bytes);
+                            request.Content.Headers.TryAddWithoutValidation("content-type", page.Body.ContentType);
                         }
-                        var headersDeadline = ToTimeSpan(ask || page.Path == Settings.SearchPath ? rules.AskMs : rules.HeadersMs);
+                        var headersDeadline = ToTimeSpan(searchPath ? rules.AskMs : rules.HeadersMs);
                         var sending = http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel.Token);
                         var first = await Task.WhenAny(sending, Task.Delay(headersDeadline)).ConfigureAwait(false);
                         if (first != sending)
@@ -124,7 +136,7 @@ namespace Waniwani.Relay
                             var status = (int)response.StatusCode;
                             var contentType = response.Content.Headers.ContentType?.ToString() ?? string.Empty;
                             var servable = ServableType(page.Path, contentType);
-                            if (status == 429 && ask)
+                            if (status == 429 && searchPath)
                             {
                                 byte[]? limitedBody = null;
                                 if (servable)

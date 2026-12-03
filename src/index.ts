@@ -1,6 +1,5 @@
 import {
 	type AgentPageRequest,
-	ASK_PATH,
 	fetchAgentPage,
 	loadSiteRules,
 	matchesPath,
@@ -9,6 +8,7 @@ import {
 	pageFormat,
 	prefersMarkdown,
 	readRequestBody,
+	SEARCH_PATH,
 	type SiteRules,
 } from "./agent-page";
 import { readCappedHeaders } from "./headers";
@@ -284,6 +284,7 @@ type PageRequest = {
 	query: string;
 	userAgent: string;
 	accept: string;
+	contentType: string | null;
 	rendering: boolean;
 	agent: boolean;
 	readBody: (rules: SiteRules) => Promise<Uint8Array<ArrayBuffer> | null>;
@@ -350,12 +351,13 @@ async function serveFetch(
 			query: url.search.slice(1),
 			userAgent: request.headers.get("user-agent") ?? "",
 			accept: request.headers.get("accept") ?? "",
+			contentType: request.headers.get("content-type"),
 			rendering: request.headers.has("x-waniwani-render"),
 			agent: matchesAgent(request),
 			readBody: (rules) =>
 				readRequestBody(
 					request,
-					settings.askMaxBodyBytes,
+					settings.searchMaxBodyBytes,
 					rules.deadlines.bodyMs,
 				),
 		},
@@ -381,12 +383,12 @@ async function serveCloudFront(
 	const { hostname, format } = mark;
 	const method = request.method.toUpperCase();
 	const path = normalizePath(request.uri);
-	const ask = isAskPost(method, path);
-	if (!isPageMethod(method) && !ask) {
+	const searchQuery = isSearchQuery(method, path);
+	if (!isPageMethod(method) && !searchQuery) {
 		return null;
 	}
-	const body = ask ? cloudFrontBody(request) : null;
-	if (ask && body === null) {
+	const bytes = searchQuery ? cloudFrontBody(request) : null;
+	if (searchQuery && bytes === null) {
 		return null;
 	}
 	const match = await findSite(hostname, options);
@@ -401,7 +403,10 @@ async function serveCloudFront(
 			query: mark.query ?? request.querystring ?? "",
 			format,
 			userAgent: mark.userAgent,
-			body,
+			body:
+				bytes === null
+					? null
+					: searchBody(bytes, cloudFrontHeader(request, "content-type")),
 		},
 		method,
 	);
@@ -419,7 +424,7 @@ async function serveCloudFront(
 	return result;
 }
 
-/** The body of a POST that CloudFront passes to the origin-request function when the trigger has "Include body" on. Null when it is missing, cut by CloudFront, empty or over the cap. */
+/** The body of a `QUERY` that CloudFront passes to the origin-request function when the trigger has "Include body" on. Null when it is missing, cut by CloudFront, empty or over the cap. */
 function cloudFrontBody(
 	request: CloudFrontRequest,
 ): Uint8Array<ArrayBuffer> | null {
@@ -431,7 +436,7 @@ function cloudFrontBody(
 		body.encoding === "base64"
 			? Uint8Array.from(atob(body.data), (char) => char.charCodeAt(0))
 			: new TextEncoder().encode(body.data);
-	return bytes.byteLength > 0 && bytes.byteLength <= settings.askMaxBodyBytes
+	return bytes.byteLength > 0 && bytes.byteLength <= settings.searchMaxBodyBytes
 		? bytes
 		: null;
 }
@@ -471,8 +476,17 @@ function headerKey(name: string): string {
 const isPageMethod = (method: string): boolean =>
 	method === "GET" || method === "HEAD";
 
-const isAskPost = (method: string, path: string): boolean =>
-	method === "POST" && path === ASK_PATH;
+const isSearchQuery = (method: string, path: string): boolean =>
+	method === "QUERY" && path === SEARCH_PATH;
+
+function searchBody(
+	bytes: Uint8Array<ArrayBuffer> | null,
+	contentType: string | null,
+): AgentPageRequest["body"] {
+	return bytes === null
+		? null
+		: { bytes, contentType: contentType || "text/plain" };
+}
 
 async function findSite(
 	hostname: string,
@@ -512,10 +526,11 @@ async function answerAgentPage(
 ): Promise<PageAnswer | null> {
 	const { method, hostname } = request;
 	const path = normalizePath(request.pathname);
-	const ask = isAskPost(method, path);
+	const search = path === SEARCH_PATH;
+	const searchQuery = isSearchQuery(method, path);
 	if (
-		!(isPageMethod(method) || ask) ||
-		!(request.agent || prefersMarkdown(request.accept))
+		!(isPageMethod(method) || searchQuery) ||
+		!(search || request.agent || prefersMarkdown(request.accept))
 	) {
 		return null;
 	}
@@ -535,12 +550,14 @@ async function answerAgentPage(
 	if (!matchesPath(path, site.agentPages.paths)) {
 		return null;
 	}
-	const format = servedFormat(rules, userAgent, request.accept);
+	const format = search
+		? "markdown"
+		: servedFormat(rules, userAgent, request.accept);
 	if (!format) {
 		return null;
 	}
-	const body = ask ? await request.readBody(rules) : null;
-	if (ask && body === null) {
+	const bytes = searchQuery ? await request.readBody(rules) : null;
+	if (searchQuery && bytes === null) {
 		return null;
 	}
 	return pageAnswer(
@@ -551,7 +568,7 @@ async function answerAgentPage(
 			query: request.query,
 			format,
 			userAgent: request.userAgent,
-			body,
+			body: searchBody(bytes, request.contentType),
 		},
 		method,
 	);
@@ -679,7 +696,7 @@ function takeMarkFromUri(request: CloudFrontRequest): Mark | null {
 }
 
 /**
- * For the viewer-request handler on CloudFront. Strips a `/__waniwani-agent/` prefix the client sent, then, for a GET or HEAD from an AI agent or a `POST /ask`, loads the rules of the site of the `host` header.
+ * For the viewer-request handler on CloudFront. Strips a `/__waniwani-agent/` prefix the client sent, then, for a GET or HEAD from an AI agent, or a GET, HEAD or QUERY on the search path from any client, loads the rules of the site of the `host` header.
  * Returns the 403 response when the site blocks the user agent. CloudFront never caches a response made at viewer-request, so a block takes effect at once.
  * When the site serves an agent page for the path and the user agent acts for a user, rewrites `request.uri` to `/__waniwani-agent/<format>;<query>;<user agent>/<host><original uri>` so the origin-request handler serves the page under its own cache key, which holds the query whatever the cache policy. The origin-request handler often gets neither the query nor the user agent of the viewer. The request stays unmarked when the new URI would pass the CloudFront URI limit.
  * Call `recordAgentVisit` before it, so the event holds the original path. Never throws and never rejects.
@@ -694,9 +711,10 @@ export async function handleViewerRequest(
 		const method = request.method.toUpperCase();
 		const path = normalizePath(request.uri);
 		const accept = cloudFrontHeaderList(request, "accept") ?? "";
+		const search = path === SEARCH_PATH;
 		if (
-			!(isPageMethod(method) || isAskPost(method, path)) ||
-			!(prefersMarkdown(accept) || isAgent(request, options))
+			!(isPageMethod(method) || isSearchQuery(method, path)) ||
+			!(search || prefersMarkdown(accept) || isAgent(request, options))
 		) {
 			return null;
 		}
@@ -715,7 +733,7 @@ export async function handleViewerRequest(
 		if (blocked) {
 			return toCloudFrontResponse(blocked);
 		}
-		const format = servedFormat(rules, userAgent, accept);
+		const format = search ? "markdown" : servedFormat(rules, userAgent, accept);
 		if (
 			cloudFrontHeader(request, "x-waniwani-render") !== null ||
 			!site.agentPages.enabled ||

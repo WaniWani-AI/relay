@@ -816,7 +816,13 @@ const rulesAnswer = (
 					blockedUserAgentTokens: ["gptbot"],
 					agentPages: {
 						enabled: true,
-						paths: ["/", "/pricing", "/products/*", "/ask", "/openapi.json"],
+						paths: [
+							"/",
+							"/pricing",
+							"/products/*",
+							"/.well-known/search",
+							"/openapi.json",
+						],
 					},
 					...siteOverrides,
 				},
@@ -849,6 +855,17 @@ const get = (
 	url,
 	headers: { "user-agent": CHATGPT, ...headers },
 	...extra,
+});
+
+const searchQuery = (
+	body: string,
+	headers: Record<string, string> = {},
+	query = "",
+) => ({
+	method: "QUERY",
+	url: `https://www.example.com/.well-known/search${query}`,
+	headers: { "user-agent": CHATGPT, ...headers },
+	body,
 });
 
 function serveScenarios(): ServeCase[] {
@@ -1155,121 +1172,229 @@ function serveScenarios(): ServeCase[] {
 			pageService: markdown(),
 		},
 		{
-			name: "ask post",
+			name: "search query text",
+			request: searchQuery("What does the team plan cost?", {
+				"content-type": "text/plain",
+			}),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query json",
+			request: searchQuery('{"q":"price?"}', {
+				"content-type": "application/json",
+			}),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query with a charset",
+			request: searchQuery("prix ?", {
+				"content-type": "text/plain; charset=utf-8",
+			}),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query without a content type",
+			request: searchQuery("price"),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query with its query string",
+			request: searchQuery("price", {}, "?lang=fr"),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query from a browser",
+			request: searchQuery("price", {
+				"user-agent": BROWSER,
+				accept: "text/html,*/*;q=0.8",
+			}),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query with no user agent and no accept",
 			request: {
-				...get(`${host}/ask`, { "content-type": "application/json" }),
-				method: "POST",
-				body: '{"q":"price?"}',
+				method: "QUERY",
+				url: `${host}/.well-known/search`,
+				headers: {},
+				body: "price",
 			},
-			siteRules: rulesAnswer(),
-			pageService: {
-				status: 200,
-				headers: { "content-type": "application/json" },
-				body: '{"answer":"42"}',
-			},
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
 		},
 		{
-			name: "ask post with trailing slash",
-			request: { ...get(`${host}/ask/`), method: "POST", body: '{"q":"x"}' },
-			siteRules: rulesAnswer(),
-			pageService: {
-				status: 200,
-				headers: { "content-type": "application/json" },
-				body: "{}",
-			},
+			name: "search query lowercase method",
+			request: { ...searchQuery("price"), method: "query" },
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
 		},
 		{
-			name: "ask post rate limited",
-			request: { ...get(`${host}/ask`), method: "POST", body: '{"q":"x"}' },
-			siteRules: rulesAnswer(),
+			name: "search query with trailing slash",
+			request: {
+				...searchQuery("price"),
+				url: `${host}/.well-known/search/`,
+			},
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query empty body",
+			request: searchQuery(""),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query body at the cap",
+			request: searchQuery("q".repeat(16384)),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query body over the cap",
+			request: searchQuery("q".repeat(16385)),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query with a large content length",
+			request: searchQuery("price", { "content-length": "20000" }),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query rate limited",
+			request: searchQuery("price"),
+			siteRules: searchRules(),
 			pageService: {
 				status: 429,
-				headers: { "content-type": "application/json", "retry-after": "30" },
-				body: '{"error":"slow down"}',
+				headers: {
+					"content-type": "text/markdown; charset=utf-8",
+					"retry-after": "30",
+				},
+				body: "# Too many searches",
 			},
 		},
 		{
-			name: "ask post rate limited without body",
-			request: { ...get(`${host}/ask`), method: "POST", body: '{"q":"x"}' },
-			siteRules: rulesAnswer(),
+			name: "search query rate limited without body",
+			request: searchQuery("price"),
+			siteRules: searchRules(),
 			pageService: { status: 429, headers: { "retry-after": "5" } },
 		},
 		{
-			name: "ask post empty body",
-			request: { ...get(`${host}/ask`), method: "POST", body: "" },
-			siteRules: rulesAnswer(),
-			pageService: {
-				status: 200,
-				headers: { "content-type": "application/json" },
-				body: "{}",
-			},
+			name: "search query 500 is null",
+			request: searchQuery("price"),
+			siteRules: searchRules(),
+			pageService: { status: 500, body: "boom" },
 		},
 		{
-			name: "ask post body at the cap",
-			request: {
-				...get(`${host}/ask`),
-				method: "POST",
-				body: "x".repeat(16384),
-			},
-			siteRules: rulesAnswer(),
-			pageService: {
-				status: 200,
-				headers: { "content-type": "application/json" },
-				body: "{}",
-			},
+			name: "search query from a blocked agent",
+			request: searchQuery("price", { "user-agent": "GPTBot/1.2" }),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
 		},
 		{
-			name: "ask post body over the cap",
-			request: {
-				...get(`${host}/ask`),
-				method: "POST",
-				body: "x".repeat(16385),
-			},
-			siteRules: rulesAnswer(),
-			pageService: {
-				status: 200,
-				headers: { "content-type": "application/json" },
-				body: "{}",
-			},
-		},
-		{
-			name: "ask post with a large content length",
-			request: {
-				...get(`${host}/ask`, { "content-length": "20000" }),
-				method: "POST",
-				body: "{}",
-			},
-			siteRules: rulesAnswer(),
-			pageService: {
-				status: 200,
-				headers: { "content-type": "application/json" },
-				body: "{}",
-			},
-		},
-		{
-			name: "ask get",
-			request: get(`${host}/ask`),
-			siteRules: rulesAnswer(),
-			pageService: markdown("# Ask"),
-		},
-		{
-			name: "ask post 429 on a page path is null",
-			request: get(`${host}/pricing`),
-			siteRules: rulesAnswer(),
-			pageService: { status: 429, headers: { "retry-after": "5" } },
-		},
-		{
-			name: "ask post slower than headers but within ask deadline",
-			request: { ...get(`${host}/ask`), method: "POST", body: "{}" },
-			siteRules: rulesAnswer({
-				deadlines: { headersMs: 50, bodyMs: 200, askMs: 600 },
+			name: "search query render request",
+			request: searchQuery("price", {
+				"user-agent": BROWSER,
+				"x-waniwani-render": "1",
 			}),
-			pageService: {
-				status: 200,
-				headers: { "content-type": "application/json" },
-				body: "{}",
-				headerDelayMs: 150,
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search query when the site does not list search",
+			request: searchQuery("price", { "user-agent": BROWSER }),
+			siteRules: rulesAnswer(
+				{},
+				{ agentPages: { enabled: true, paths: ["/pricing"] } },
+			),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "query on a page path",
+			request: {
+				...get(`${host}/pricing`, { accept: "text/markdown" }),
+				method: "QUERY",
+				body: "price",
 			},
+			siteRules: rulesAnswer(),
+			pageService: markdown(),
+		},
+		{
+			name: "query on a search lookalike path",
+			request: {
+				...searchQuery("price"),
+				url: `${host}/.well-known/searchx`,
+			},
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "post on the search path",
+			request: { ...searchQuery('{"q":"price"}'), method: "POST" },
+			siteRules: searchRules(),
+			pageService: markdown("# Search results"),
+		},
+		{
+			name: "search get from a browser",
+			request: get(`${host}/.well-known/search?q=price`, {
+				"user-agent": BROWSER,
+				accept: "text/html,*/*;q=0.8",
+			}),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results for: price"),
+		},
+		{
+			name: "search head from a browser",
+			request: {
+				...get(`${host}/.well-known/search?q=price`, {
+					"user-agent": BROWSER,
+				}),
+				method: "HEAD",
+			},
+			siteRules: searchRules(),
+			pageService: markdown("# Search results for: price"),
+		},
+		{
+			name: "search get from an agent that asks for html",
+			request: get(`${host}/.well-known/search?q=price`, {
+				accept: "text/html",
+			}),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results for: price"),
+		},
+		{
+			name: "search get from a browser with trailing slash",
+			request: get(`${host}/.well-known/search/?q=price`, {
+				"user-agent": BROWSER,
+			}),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results for: price"),
+		},
+		{
+			name: "search lookalike get from a browser",
+			request: get(`${host}/.well-known/searchx?q=price`, {
+				"user-agent": BROWSER,
+			}),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results for: price"),
+		},
+		{
+			name: "search query slower than headers but within ask deadline",
+			request: searchQuery("price"),
+			siteRules: searchRules(),
+			pageService: markdown("# Search results", { headerDelayMs: 150 }),
+		},
+		{
+			name: "search query slower than ask deadline is null",
+			request: searchQuery("price"),
+			siteRules: searchRules({ askMs: 100 }),
+			pageService: markdown("# Search results", { headerDelayMs: 300 }),
 		},
 		{
 			name: "search get slower than headers but within ask deadline",
@@ -1288,7 +1413,7 @@ function serveScenarios(): ServeCase[] {
 			}),
 		},
 		{
-			name: "search 429 is null",
+			name: "search get rate limited",
 			request: get(`${host}/.well-known/search?q=price`),
 			siteRules: searchRules(),
 			pageService: {
@@ -1425,7 +1550,7 @@ async function serveCases() {
 			scenario.request.body !== undefined &&
 			!["GET", "HEAD"].includes(scenario.request.method.toUpperCase())
 		) {
-			init.body = scenario.request.body;
+			init.body = new TextEncoder().encode(scenario.request.body);
 		}
 		const response = await serveAgentPage(
 			new Request(scenario.request.url, init),

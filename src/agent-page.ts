@@ -79,7 +79,7 @@ export function parseSiteRules(body: unknown): SiteRules | null {
 			bodyMs: deadlines.bodyMs,
 			askMs: isPositive(deadlines.askMs)
 				? deadlines.askMs
-				: settings.askHeadersMs,
+				: settings.searchHeadersMs,
 		},
 		maxBodyBytes,
 		sites: parsedSites,
@@ -316,14 +316,11 @@ export function prefersMarkdown(accept: string): boolean {
 	return markdown > 0 && markdown >= html;
 }
 
-export const ASK_PATH = "/ask";
-
-/** Cloudflare's search path. The service searches before it answers, like `/ask`. */
+/** Cloudflare's search path. Any client may search, with a `GET` or a `QUERY`, and the service searches before it answers. */
 export const SEARCH_PATH = "/.well-known/search";
 
 /** The paths the service answers with JSON. Every other path must answer `text/*`. */
 const JSON_PATHS = new Set([
-	ASK_PATH,
 	"/.well-known/ai-catalog.json",
 	"/openapi.json",
 	"/.well-known/mcp.json",
@@ -345,8 +342,8 @@ export type AgentPageRequest = {
 	query: string;
 	format: PageFormat;
 	userAgent: string;
-	/** The body of a `POST /ask`, which the relay forwards as a POST. Null for a GET. */
-	body: Uint8Array<ArrayBuffer> | null;
+	/** The body of a `QUERY` on the search path and its content type, which the relay forwards as a `QUERY`. Null for a GET or a HEAD. */
+	body: { bytes: Uint8Array<ArrayBuffer>; contentType: string } | null;
 };
 
 export type AgentPage = {
@@ -358,8 +355,8 @@ export type AgentPage = {
 
 /**
  * Fetches the stored page in the agent's format within both deadlines and the size cap, or null. The home page URL has no trailing slash, which the app would answer with a redirect.
- * `/ask` and `/.well-known/search` wait `askMs` for the headers, since the service searches before it answers.
- * A 429 for `/ask` comes back with its `Retry-After`, so the agent sees the rate limit. Any other answer that is not a 200 gives null.
+ * The search path waits `askMs` for the headers, since the service searches before it answers.
+ * A 429 for the search path comes back with its `Retry-After`, so the agent sees the rate limit. Any other answer that is not a 200 gives null.
  */
 export async function fetchAgentPage(
 	rules: SiteRules,
@@ -375,23 +372,23 @@ export async function fetchAgentPage(
 	const controller = new AbortController();
 	const init: RequestInit = { headers, signal: controller.signal };
 	if (page.body !== null) {
-		init.method = "POST";
-		init.body = page.body;
-		headers["content-type"] = "application/json";
+		init.method = "QUERY";
+		init.body = page.body.bytes;
+		headers["content-type"] = page.body.contentType;
 	}
 	const path = page.path === "/" ? "" : page.path;
 	const search = page.query === "" ? "" : `?${page.query}`;
 	try {
 		const response = await within(
 			fetch(`${rules.pagesUrl}/${page.hostname}${path}${search}`, init),
-			page.path === ASK_PATH || page.path === SEARCH_PATH
+			page.path === SEARCH_PATH
 				? rules.deadlines.askMs
 				: rules.deadlines.headersMs,
 		);
 		if (response === TIMEOUT) {
 			return null;
 		}
-		const limited = response.status === 429 && page.path === ASK_PATH;
+		const limited = response.status === 429 && page.path === SEARCH_PATH;
 		const contentType = response.headers.get("content-type") ?? "";
 		const servable = servableType(page.path, contentType) && response.body;
 		if (limited) {
