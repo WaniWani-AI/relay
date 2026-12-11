@@ -19,7 +19,9 @@ namespace Waniwani.Relay.AspNet
         public const string Platform = "aspnet";
 
         private static readonly object Gate = new object();
+        private static readonly object DebugGate = new object();
         private static Relay? _relay;
+        private static bool _debugFailed;
 
         private static readonly string[] ReadHeaders = CappedHeaders().Concat(new[] { "x-waniwani-render", "content-length", "content-type" }).ToArray();
 
@@ -55,9 +57,11 @@ namespace Waniwani.Relay.AspNet
                 {
                     return _relay;
                 }
+                var debugLog = DebugLogFile(ConfigurationManager.AppSettings["Waniwani:DebugLog"]);
                 try
                 {
                     var options = ReadOptions();
+                    options.DebugLog = debugLog;
                     EnableTls12();
                     _relay = new Relay(options, Platform);
                     if (options.Enabled)
@@ -68,6 +72,7 @@ namespace Waniwani.Relay.AspNet
                 catch (Exception error)
                 {
                     System.Diagnostics.Trace.TraceWarning("[Waniwani.Relay] The relay did not start: " + error.Message);
+                    debugLog?.Invoke("the relay did not start: " + Relay.Describe(error));
                     _relay = null;
                 }
                 return _relay;
@@ -96,6 +101,39 @@ namespace Waniwani.Relay.AspNet
                 Rules = Read("Rules") ?? "remote",
                 Omit = List("Omit"),
                 Enabled = !string.Equals(Read("Enabled"), "false", StringComparison.OrdinalIgnoreCase),
+            };
+        }
+
+        private static Action<string>? DebugLogFile(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return null;
+            }
+            var file = path!.Trim();
+            var process = System.Diagnostics.Process.GetCurrentProcess().Id;
+            return line =>
+            {
+                var text = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", System.Globalization.CultureInfo.InvariantCulture) + " [" + process + "] " + line + Environment.NewLine;
+                lock (DebugGate)
+                {
+                    try
+                    {
+                        using (var stream = new FileStream(file, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete))
+                        using (var writer = new StreamWriter(stream))
+                        {
+                            writer.Write(text);
+                        }
+                    }
+                    catch (Exception error)
+                    {
+                        if (!_debugFailed)
+                        {
+                            _debugFailed = true;
+                            System.Diagnostics.Trace.TraceWarning("[Waniwani.Relay] Could not write Waniwani:DebugLog to " + file + ": " + error.Message);
+                        }
+                    }
+                }
             };
         }
 
@@ -146,7 +184,13 @@ namespace Waniwani.Relay.AspNet
                 {
                     ReadBody = (maxBytes, deadline) => ReadBodyAsync(request, maxBytes, deadline),
                 };
-                if (relay.IsAgent(relayRequest) || relay.IsAiReferral(relayRequest))
+                var agent = relay.IsAgent(relayRequest);
+                var aiReferral = !agent && relay.IsAiReferral(relayRequest);
+                if (relay.Debugging)
+                {
+                    relay.Debug("request: " + request.HttpMethod + " " + request.Headers["Host"] + rawUrl + " from " + request.UserHostAddress + ", " + (agent ? "AI agent" : aiReferral ? "AI referral" : "not an AI agent") + ", user agent \"" + request.UserAgent + "\"");
+                }
+                if (agent || aiReferral)
                 {
                     relay.RecordAgentVisit(relayRequest);
                 }
@@ -160,12 +204,14 @@ namespace Waniwani.Relay.AspNet
                 {
                     return;
                 }
+                relay.Debug("answered by the relay: status " + answer.Status);
                 Write(context, answer);
                 application.CompleteRequest();
             }
             catch (Exception error)
             {
                 System.Diagnostics.Trace.TraceWarning("[Waniwani.Relay] A request failed in the relay and went to the site: " + error.GetType().Name);
+                relay.Debug("request failed in the relay and went to the site: " + Relay.Describe(error));
             }
         }
 
