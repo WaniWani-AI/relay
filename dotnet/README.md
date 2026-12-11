@@ -58,6 +58,7 @@ Put `UseWaniwaniRelay()` before `UseStaticFiles()` and routing. The settings are
 | `Waniwani:Rules` | `remote` | `remote` loads the newest AI bot list every 12 hours. `bundled` keeps the list in this package. |
 | `Waniwani:Omit` | None | Headers, or the fields `userAgent`, `referer` and `matchKey`, to leave out of every event. |
 | `Waniwani:Enabled` | `true` | Set it to `false` to stop the relay without a deploy. |
+| `Waniwani:DebugLog` | None | A file path, for example `C:\logs\waniwani-relay.log`. The relay writes one line to this file for each request and each call to Waniwani, with the error text if a call fails. Give the app pool identity write access to the folder. For troubleshooting only: remove it when you are done. |
 
 ## Behind a CDN or a load balancer
 

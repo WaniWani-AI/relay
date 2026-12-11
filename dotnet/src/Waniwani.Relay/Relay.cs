@@ -37,6 +37,9 @@ namespace Waniwani.Relay
 
         /// <summary>Set to false to turn the relay off without a deploy.</summary>
         public bool Enabled { get; set; } = true;
+
+        /// <summary>Receives one line for each step of the relay: the startup settings, each call to Waniwani and its result, and every warning. For troubleshooting only, because it writes a line for each agent visit. Null (default) writes nothing.</summary>
+        public Action<string>? DebugLog { get; set; }
     }
 
     /// <summary>One incoming request, as the adapter sees it.</summary>
@@ -141,8 +144,44 @@ namespace Waniwani.Relay
             {
                 _omit.Add("user-agent");
             }
-            _siteRules = new SiteRulesCache(http, clock);
-            _ingest = new IngestQueue(http, message => Warn("ingest", message));
+            _siteRules = new SiteRulesCache(http, clock, Debug);
+            _ingest = new IngestQueue(http, message => Warn("ingest", message), Debug);
+            Debug(
+                "started: version " + RelayVersion + ", platform " + platform + ", enabled " + options.Enabled.ToString().ToLowerInvariant()
+                + ", key " + (_key != null ? "valid" : string.IsNullOrWhiteSpace(rawKey) ? "missing" : "malformed")
+                + ", api " + (_apiUrl ?? "none") + ", rules " + options.Rules + ", client IP header " + (ClientIpHeader ?? "none")
+                + ", trusted proxies " + options.TrustedProxies.Count(entry => !string.IsNullOrWhiteSpace(entry)));
+        }
+
+        /// <summary>Writes one line to <see cref="RelayOptions.DebugLog"/>. Never throws.</summary>
+        public void Debug(string line)
+        {
+            var log = _options.DebugLog;
+            if (log == null)
+            {
+                return;
+            }
+            try
+            {
+                log(line);
+            }
+            catch
+            {
+            }
+        }
+
+        /// <summary>True when <see cref="RelayOptions.DebugLog"/> is set.</summary>
+        public bool Debugging => _options.DebugLog != null;
+
+        /// <summary>The type and message of the error and of each inner error.</summary>
+        public static string Describe(Exception error)
+        {
+            var parts = new List<string>();
+            for (var current = error; current != null && parts.Count < 5; current = current.InnerException)
+            {
+                parts.Add(current.GetType().Name + ": " + current.Message);
+            }
+            return string.Join(" <- ", parts);
         }
 
         private static readonly Lazy<HttpClient> DefaultHttp = new Lazy<HttpClient>(() =>
@@ -202,6 +241,7 @@ namespace Waniwani.Relay
 
         private void Warn(string kind, string message)
         {
+            Debug("warning: " + message);
             lock (_warned)
             {
                 if (!_warned.Add(kind))
@@ -333,6 +373,7 @@ namespace Waniwani.Relay
                 {
                     if (!response.IsSuccessStatusCode)
                     {
+                        Debug("bot list: status " + (int)response.StatusCode + ", the relay keeps the bundled list and tries again in 5 minutes");
                         return;
                     }
                     var text = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -342,11 +383,17 @@ namespace Waniwani.Relay
                     {
                         Volatile.Write(ref _remote, rules);
                         Volatile.Write(ref _rulesLastAttemptOk, true);
+                        Debug("bot list: status 200, loaded");
+                    }
+                    else
+                    {
+                        Debug("bot list: status 200, but the body is not a bot list");
                     }
                 }
             }
-            catch
+            catch (Exception error)
             {
+                Debug("bot list: failed, " + Describe(error));
             }
             finally
             {
@@ -362,11 +409,13 @@ namespace Waniwani.Relay
             {
                 if (!_options.Enabled || _key == null || _apiUrl == null)
                 {
+                    Debug("visit not recorded: the relay is off, or the key or the region is not valid");
                     return;
                 }
                 var host = HostName.Of(request.Host);
                 if (host == null)
                 {
+                    Debug("visit not recorded: the host header \"" + request.Host + "\" is not a hostname");
                     return;
                 }
                 var capped = CappedHeaders.Read(request.Headers);
@@ -397,9 +446,11 @@ namespace Waniwani.Relay
                 var path = (request.Path.Length == 0 ? "/" : request.Path) + (referral == null && request.Query.Length > 0 ? "?" + request.Query : string.Empty);
                 var url = _apiUrl + "/api/v2/agent-traffic/ingest/middleware/" + _key.IngestToken;
                 _ingest.Enqueue(new PendingRecord(url, () => RecordJson.Write(occurredAt, method, host, path, headers, sourceEventId, RelayVersion, Used(), userAgent, referer, _platform, matchKey, visitor)));
+                Debug("visit queued: " + method + " " + host + path + (visitor != null ? " (" + visitor + ")" : string.Empty));
             }
-            catch
+            catch (Exception error)
             {
+                Debug("visit not recorded: " + Describe(error));
             }
         }
 

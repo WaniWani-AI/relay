@@ -154,10 +154,13 @@ namespace Waniwani.Relay
         private readonly object _gate = new object();
         private readonly Dictionary<string, Entry> _entries = new Dictionary<string, Entry>(StringComparer.Ordinal);
 
-        public SiteRulesCache(HttpClient http, IClock clock)
+        private readonly Action<string> _debug;
+
+        public SiteRulesCache(HttpClient http, IClock clock, Action<string> debug)
         {
             _http = http;
             _clock = clock;
+            _debug = debug;
         }
 
         private sealed class Entry
@@ -235,9 +238,18 @@ namespace Waniwani.Relay
             try
             {
                 rules = await FetchAsync(url, timeoutMs).ConfigureAwait(false);
+                if (rules != null)
+                {
+                    _debug("site rules: loaded " + rules.Sites.Count + " site(s): " + string.Join(", ", rules.Sites.Select(site => site.Hostname)));
+                }
             }
-            catch
+            catch (OperationCanceledException)
             {
+                _debug("site rules: no answer in " + timeoutMs + " ms, the request goes to the site");
+            }
+            catch (Exception error)
+            {
+                _debug("site rules: failed, " + Relay.Describe(error));
             }
             lock (_gate)
             {
@@ -259,6 +271,7 @@ namespace Waniwani.Relay
             {
                 if (!response.IsSuccessStatusCode)
                 {
+                    _debug("site rules: status " + (int)response.StatusCode);
                     return null;
                 }
                 var text = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
