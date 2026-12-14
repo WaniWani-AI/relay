@@ -326,6 +326,77 @@ describe("handleViewerRequest: blocking", () => {
 		expect(urls()).toEqual([RULES_URL]);
 	});
 
+	it.each<[string, string, CloudFrontRequest["headers"]]>([
+		[
+			"that asks for HTML",
+			PERSON_IP,
+			{ accept: header("Accept", "text/html,*/*;q=0.8") },
+		],
+		[
+			"that asks for text/html alone",
+			PERSON_IP,
+			{ accept: header("Accept", "text/html") },
+		],
+		[
+			"that names Markdown below HTML",
+			PERSON_IP,
+			{ accept: header("Accept", "text/markdown;q=0.5, text/html") },
+		],
+		[
+			"that prefers Markdown",
+			PERSON_IP,
+			{ accept: header("Accept", "text/markdown, text/html;q=0.5") },
+		],
+		[
+			"that signs its request and asks for HTML",
+			PERSON_IP,
+			{
+				accept: header("Accept", "text/html"),
+				"signature-agent": header("Signature-Agent", '"https://chatgpt.com"'),
+			},
+		],
+		[
+			"from a GPTBot range that asks for HTML",
+			"4.227.36.5",
+			{ accept: header("Accept", "text/html") },
+		],
+		[
+			"from a ChatGPT-User range that asks for HTML",
+			"4.151.71.177",
+			{ accept: header("Accept", "text/html") },
+		],
+	])(
+		"answers a blocked crawler %s with a 403 and leaves the uri alone",
+		async (_name, clientIp, headers) => {
+			const { view, urls } = await setup();
+			const request = {
+				...viewerRequest({ userAgent: GPTBOT_UA, headers }),
+				clientIp,
+			};
+			const result = await view(request);
+			expect(result?.status).toBe("403");
+			expect(result?.headers["x-waniwani-blocked"]?.[0]?.value).toBe("1");
+			expect(request.uri).toBe("/pricing");
+			expect(urls()).toEqual([RULES_URL]);
+		},
+	);
+
+	it("answers ClaudeBot that asks for HTML with a 403 when the site blocks claudebot", async () => {
+		const { view } = await setup({
+			[RULES_URL]: rulesAnswer(
+				siteRules([site({ blockedUserAgentTokens: ["claudebot"] })]),
+			),
+		});
+		const accept = { accept: header("Accept", "text/html") };
+		expect(
+			(await view(viewerRequest({ userAgent: CLAUDEBOT_UA, headers: accept })))
+				?.status,
+		).toBe("403");
+		const gptbot = viewerRequest({ userAgent: GPTBOT_UA, headers: accept });
+		expect(await view(gptbot)).toBeNull();
+		expect(gptbot.uri).toBe("/pricing");
+	});
+
 	it("blocks a blocked agent that sends the render header", async () => {
 		const { view } = await setup();
 		const result = await view(

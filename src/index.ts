@@ -15,11 +15,11 @@ import { readCappedHeaders } from "./headers";
 import { type PostPolicy, postEvent } from "./ingest";
 import { readKey } from "./key";
 import {
-	type AgentKind,
 	aiAssistantReferer,
 	aiAssistantUtmSource,
+	type DecideInput,
 	decide,
-	detectAgent,
+	isCrawler,
 } from "./logic";
 import { deriveMatchKey } from "./match-key";
 import type { Platform } from "./platform";
@@ -106,26 +106,20 @@ export function isAgent(
 	request: Request | CloudFrontRequest,
 	options: IsAgentOptions = {},
 ): boolean {
-	return agentKind(request, options) !== null;
-}
-
-function agentKind(
-	request: Request | CloudFrontRequest,
-	options: IsAgentOptions,
-): AgentKind | null {
 	startRulesRefresh(options);
-	return detect(request, options.rules === "bundled");
+	return check(request, options.rules === "bundled", decide);
 }
 
-function detect(
+function check(
 	request: Request | CloudFrontRequest,
-	useBundled = false,
-): AgentKind | null {
+	useBundled: boolean,
+	test: (input: DecideInput) => boolean,
+): boolean {
 	try {
 		const { headers, ip } = toRelayRequest(request);
-		return detectAgent({ headers: readCappedHeaders(headers), ip, useBundled });
+		return test({ headers: readCappedHeaders(headers), ip, useBundled });
 	} catch {
-		return null;
+		return false;
 	}
 }
 
@@ -299,7 +293,8 @@ type PageRequest = {
 	accept: string;
 	contentType: string | null;
 	rendering: boolean;
-	agent: AgentKind | null;
+	agent: boolean;
+	crawler: boolean;
 	readBody: (rules: SiteRules) => Promise<Uint8Array<ArrayBuffer> | null>;
 };
 
@@ -366,7 +361,8 @@ async function serveFetch(
 			accept: request.headers.get("accept") ?? "",
 			contentType: request.headers.get("content-type"),
 			rendering: request.headers.has("x-waniwani-render"),
-			agent: detect(request),
+			agent: check(request, false, decide),
+			crawler: check(request, false, isCrawler),
 			readBody: (rules) =>
 				readRequestBody(
 					request,
@@ -543,7 +539,7 @@ async function answerAgentPage(
 	const searchQuery = isSearchQuery(method, path);
 	if (
 		!(isPageMethod(method) || searchQuery) ||
-		!(search || request.agent !== null || prefersMarkdown(request.accept))
+		!(search || request.agent || prefersMarkdown(request.accept))
 	) {
 		return null;
 	}
@@ -565,7 +561,7 @@ async function answerAgentPage(
 	}
 	const format = search
 		? "markdown"
-		: servedFormat(request.agent, request.accept);
+		: servedFormat(request.agent && !request.crawler, request.accept);
 	if (!format) {
 		return null;
 	}
@@ -588,11 +584,8 @@ async function answerAgentPage(
 }
 
 /** An AI agent that acts for a user gets the page in the format it asks for. A crawler, or a client that is not an AI agent, gets the Markdown page only when it prefers Markdown. */
-function servedFormat(
-	agent: AgentKind | null,
-	accept: string,
-): PageFormat | null {
-	if (agent === "actsForUser") {
+function servedFormat(actsForUser: boolean, accept: string): PageFormat | null {
+	if (actsForUser) {
 		return pageFormat(accept);
 	}
 	return prefersMarkdown(accept) ? "markdown" : null;
@@ -728,8 +721,8 @@ export async function handleViewerRequest(
 			return null;
 		}
 		const agent =
-			search || prefersMarkdown(accept) ? null : agentKind(request, options);
-		if (!(search || prefersMarkdown(accept) || agent !== null)) {
+			!search && !prefersMarkdown(accept) && isAgent(request, options);
+		if (!(search || prefersMarkdown(accept) || agent)) {
 			return null;
 		}
 		const hostname = hostnameOf(cloudFrontHeader(request, "host") ?? undefined);
@@ -747,7 +740,9 @@ export async function handleViewerRequest(
 		if (blocked) {
 			return toCloudFrontResponse(blocked);
 		}
-		const format = search ? "markdown" : servedFormat(agent, accept);
+		const format = search
+			? "markdown"
+			: servedFormat(agent && !check(request, false, isCrawler), accept);
 		if (
 			cloudFrontHeader(request, "x-waniwani-render") !== null ||
 			!site.agentPages.enabled ||

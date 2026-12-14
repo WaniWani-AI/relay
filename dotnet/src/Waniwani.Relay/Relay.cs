@@ -72,7 +72,7 @@ namespace Waniwani.Relay
         /// <summary>Reads the request body for a <c>QUERY</c> on <c>/.well-known/search</c> and leaves it readable for the site. Returns null when the body is longer than <c>maxBytes</c> or slower than the deadline.</summary>
         public Func<int, TimeSpan, Task<byte[]?>>? ReadBody { get; set; }
 
-        internal AgentKind? Agent { get; set; }
+        internal bool? Agent { get; set; }
     }
 
     /// <summary>The answer that the adapter writes in place of the site response.</summary>
@@ -252,20 +252,26 @@ namespace Waniwani.Relay
                 return false;
             }
             StartRulesRefresh();
-            var agent = DetectAgent(request);
+            var agent = MatchesAgent(request);
             request.Agent = agent;
-            return agent != AgentKind.None;
+            return agent;
         }
 
-        private AgentKind DetectAgent(RelayRequest request)
+        private bool MatchesAgent(RelayRequest request) =>
+            Check(request, (rules, headers, ip) => rules.Decide(headers, ip));
+
+        private bool IsCrawler(RelayRequest request) =>
+            Check(request, (rules, headers, ip) => rules.IsCrawler(headers, ip));
+
+        private bool Check(RelayRequest request, Func<AgentRules, IReadOnlyDictionary<string, string>, string?, bool> test)
         {
             try
             {
-                return CurrentRules().Detect(CappedHeaders.Read(request.Headers), ClientIpOf(request));
+                return test(CurrentRules(), CappedHeaders.Read(request.Headers), ClientIpOf(request));
             }
             catch
             {
-                return AgentKind.None;
+                return false;
             }
         }
 
@@ -464,8 +470,8 @@ namespace Waniwani.Relay
             {
                 return null;
             }
-            var agent = search ? AgentKind.None : request.Agent ?? DetectAgent(request);
-            if (!search && agent == AgentKind.None && !Accept.PrefersMarkdown(accept))
+            var agent = !search && (request.Agent ?? MatchesAgent(request));
+            if (!search && !agent && !Accept.PrefersMarkdown(accept))
             {
                 return null;
             }
@@ -499,7 +505,7 @@ namespace Waniwani.Relay
             {
                 format = PageFormat.Markdown;
             }
-            else if (agent == AgentKind.ActsForUser)
+            else if (agent && !IsCrawler(request))
             {
                 format = Accept.PageFormatOf(accept);
             }

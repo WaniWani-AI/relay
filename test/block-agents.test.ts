@@ -219,6 +219,64 @@ describe("serveAgentPage blocking: who gets blocked", () => {
 		expect(await response?.text()).toBe("# Pricing");
 	});
 
+	it.each<[string, Record<string, string>]>([
+		["that asks for HTML", { accept: "text/html,*/*;q=0.8" }],
+		["that asks for text/html alone", { accept: "text/html" }],
+		[
+			"that names Markdown below HTML",
+			{ accept: "text/markdown;q=0.5, text/html" },
+		],
+		["that prefers Markdown", { accept: "text/markdown, text/html;q=0.5" }],
+		[
+			"that signs its request and asks for HTML",
+			{ "signature-agent": '"https://chatgpt.com"', accept: "text/html" },
+		],
+		[
+			"from a GPTBot range that asks for HTML",
+			{ "x-forwarded-for": "4.227.36.5", accept: "text/html" },
+		],
+		[
+			"from a ChatGPT-User range that asks for HTML",
+			{ "x-forwarded-for": "4.151.71.177", accept: "text/html" },
+		],
+	])("blocks a crawler %s, without fetching a page", async (_name, headers) => {
+		const { serve, pageFetched } = await setup();
+		const response = await serve(request(GPTBOT_UA, { headers }));
+		expect(response?.status).toBe(403);
+		expect(response?.headers.get("x-waniwani-blocked")).toBe("1");
+		expect(await response?.text()).toBe("Forbidden");
+		expect(pageFetched()).toBe(false);
+	});
+
+	it("blocks a crawler that asks for HTML on a path that is not an agent page", async () => {
+		const { serve, pageFetched } = await setup();
+		const response = await serve(
+			request(GPTBOT_UA, {
+				url: `https://${HOST}/careers/apply`,
+				headers: { accept: "text/html" },
+			}),
+		);
+		expect(response?.status).toBe(403);
+		expect(pageFetched()).toBe(false);
+	});
+
+	it("blocks ClaudeBot that asks for HTML when the site blocks claudebot", async () => {
+		const { serve, pageFetched } = await setup(
+			siteRules([site({ blockedUserAgentTokens: ["claudebot"] })]),
+		);
+		const response = await serve(
+			request(
+				"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+				{ headers: { accept: "text/html,*/*;q=0.8" } },
+			),
+		);
+		expect(response?.status).toBe(403);
+		expect(pageFetched()).toBe(false);
+		expect(
+			await serve(request(GPTBOT_UA, { headers: { accept: "text/html" } })),
+		).toBeNull();
+	});
+
 	it("blocks whatever the case of the user agent", async () => {
 		const { serve } = await setup();
 		expect((await serve(request("GPTBOT/1.2")))?.status).toBe(403);

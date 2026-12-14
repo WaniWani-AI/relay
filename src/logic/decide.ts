@@ -14,8 +14,6 @@ export type MatchRules = {
 	ipRanges: Array<{ ipv4: string[]; ipv6: string[]; crawler: boolean }>;
 };
 
-export type AgentKind = "crawler" | "actsForUser";
-
 const MAX_SCANNED_USER_AGENT = 1024;
 const PREFIX = 3;
 
@@ -96,7 +94,7 @@ const ipType = (ip: string): "ipv4" | "ipv6" =>
 export const isAgentIp = (ip: string, useBundled = false): boolean =>
 	pick(useBundled).agentRanges.check(ip, ipType(ip));
 
-export const isCrawlerIp = (ip: string, useBundled = false): boolean =>
+const isCrawlerIp = (ip: string, useBundled = false): boolean =>
 	pick(useBundled).crawlerRanges.check(ip, ipType(ip));
 
 function scanTokens(
@@ -130,41 +128,33 @@ function scanTokens(
 export const hasAgentToken = (userAgent: string, useBundled = false): boolean =>
 	scanTokens(pick(useBundled), userAgent, false) !== null;
 
-/** True when the longest token in the user agent is a crawler token, so `Diffbot-User` is not the crawler `Diffbot`. A crawler token wins a tie. */
-export function hasCrawlerToken(
-	userAgent: string,
-	useBundled = false,
-): boolean {
-	const rules = pick(useBundled);
-	const token = scanTokens(rules, userAgent, true);
-	return token !== null && rules.crawlerTokens.has(token);
-}
-
-/** `"crawler"` for an AI agent that indexes pages or collects training data, `"actsForUser"` for any other AI agent, and null for a request that does not come from an AI agent. The longest token in the user agent decides, and a crawler token wins a tie. With no token, a crawler IP range decides. */
-export function detectAgent({
+/** True for a request that comes from an AI agent: a known token in the user agent, a Web Bot Auth signature, DPoP, or an IP in an AI agent range. */
+export function decide({
 	headers,
 	ip,
 	useBundled = false,
-}: DecideInput): AgentKind | null {
+}: DecideInput): boolean {
 	const userAgent = headers["user-agent"];
-	const agent =
+	return (
 		(userAgent !== undefined && hasAgentToken(userAgent, useBundled)) ||
 		headers["signature-agent"] !== undefined ||
 		headers.dpop !== undefined ||
 		headers.authorization?.toLowerCase() === "dpop" ||
-		(ip !== null && isAgentIp(ip, useBundled));
-	if (!agent) {
-		return null;
-	}
-	const rules = pick(useBundled);
-	const token =
-		userAgent === undefined ? null : scanTokens(rules, userAgent, true);
-	const crawler =
-		token === null
-			? ip !== null && isCrawlerIp(ip, useBundled)
-			: rules.crawlerTokens.has(token);
-	return crawler ? "crawler" : "actsForUser";
+		(ip !== null && isAgentIp(ip, useBundled))
+	);
 }
 
-export const decide = (input: DecideInput): boolean =>
-	detectAgent(input) !== null;
+/** True for an AI agent that indexes pages or collects training data. The longest token in the user agent decides, so `Diffbot-User` is not the crawler `Diffbot`, and a crawler token wins a tie. With no token, a crawler IP range decides. A crawler is always an agent for `decide`. */
+export function isCrawler({
+	headers,
+	ip,
+	useBundled = false,
+}: DecideInput): boolean {
+	const rules = pick(useBundled);
+	const userAgent = headers["user-agent"];
+	const token =
+		userAgent === undefined ? null : scanTokens(rules, userAgent, true);
+	return token === null
+		? ip !== null && isCrawlerIp(ip, useBundled)
+		: rules.crawlerTokens.has(token);
+}

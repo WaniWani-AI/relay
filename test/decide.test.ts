@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { decide } from "../src/logic";
+import { decide, isCrawler } from "../src/logic";
 import agents from "../src/logic/agents.generated.json";
-import { detectAgent, hasCrawlerToken, isAgentIp } from "../src/logic/decide";
+import { isAgentIp } from "../src/logic/decide";
 import ranges from "../src/logic/ip-ranges.generated.json";
 
 const ua = (userAgent: string) =>
@@ -170,13 +170,25 @@ const GPTBOT_IP = "4.227.36.5";
 const CCBOT_IPV6 = "2600:1f28:365:80ab::1";
 const PERSON_IP = "198.51.100.23";
 
+type Kind = { agent: boolean; crawler: boolean };
+
+const CRAWLER: Kind = { agent: true, crawler: true };
+const ACTS_FOR_USER: Kind = { agent: true, crawler: false };
+const NOT_AN_AGENT: Kind = { agent: false, crawler: false };
+
 const kindOf = (
 	headers: Record<string, string>,
 	ip: string | null = null,
 	useBundled = true,
-) => detectAgent({ headers, ip, useBundled });
+): Kind => {
+	const input = { headers, ip, useBundled };
+	return { agent: decide(input), crawler: isCrawler(input) };
+};
 
-describe("detectAgent: the bundled lists", () => {
+const crawlerUa = (userAgent: string, useBundled = true) =>
+	isCrawler({ headers: { "user-agent": userAgent }, ip: null, useBundled });
+
+describe("decide and isCrawler: the bundled lists", () => {
 	it.each([
 		["ChatGPT-User", CHATGPT_USER_UA],
 		["Claude-User", CLAUDE_USER_UA],
@@ -190,7 +202,7 @@ describe("detectAgent: the bundled lists", () => {
 			"DuckAssistBot/1.2; (+http://duckduckgo.com/duckassistbot.html)",
 		],
 	])("%s acts for a user", (_name, userAgent) => {
-		expect(kindOf({ "user-agent": userAgent })).toBe("actsForUser");
+		expect(kindOf({ "user-agent": userAgent })).toEqual(ACTS_FOR_USER);
 	});
 
 	it.each([
@@ -205,7 +217,7 @@ describe("detectAgent: the bundled lists", () => {
 		["ClaudeBot in capitals", "CLAUDEBOT/1.0"],
 		["a crawler token with a space", "Datenbank Crawler"],
 	])("%s is a crawler", (_name, userAgent) => {
-		expect(kindOf({ "user-agent": userAgent })).toBe("crawler");
+		expect(kindOf({ "user-agent": userAgent })).toEqual(CRAWLER);
 	});
 
 	it.each([
@@ -217,7 +229,7 @@ describe("detectAgent: the bundled lists", () => {
 	])(
 		"%s, a token the bot list keeps off the crawler list, acts for a user",
 		(_name, userAgent) => {
-			expect(kindOf({ "user-agent": userAgent })).toBe("actsForUser");
+			expect(kindOf({ "user-agent": userAgent })).toEqual(ACTS_FOR_USER);
 		},
 	);
 
@@ -226,47 +238,59 @@ describe("detectAgent: the bundled lists", () => {
 		["AI2Bot", "Mozilla/5.0 (compatible; AI2Bot/1.0)"],
 		["AI2Bot-Dolma, a longer crawler token", "AI2Bot-Dolma/1.0"],
 	])("%s, the crawler token alone, is a crawler", (_name, userAgent) => {
-		expect(kindOf({ "user-agent": userAgent })).toBe("crawler");
+		expect(kindOf({ "user-agent": userAgent })).toEqual(CRAWLER);
 	});
 
-	it.each<[string, string, string]>([
+	it.each<[string, string, Kind]>([
 		[
 			"ChatGPT-User beside GPTBot",
 			"ChatGPT-User/1.0 GPTBot/1.2",
-			"actsForUser",
+			ACTS_FOR_USER,
 		],
 		[
 			"GPTBot before ChatGPT-User",
 			"GPTBot/1.2 ChatGPT-User/1.0",
-			"actsForUser",
+			ACTS_FOR_USER,
 		],
 		[
 			"Claude-User beside ClaudeBot",
 			"ClaudeBot/1.0 Claude-User/1.0",
-			"actsForUser",
+			ACTS_FOR_USER,
 		],
 		[
 			"OAI-SearchBot, longer than Claude-User",
 			"Claude-User/1.0 OAI-SearchBot/1.0",
-			"crawler",
+			CRAWLER,
+		],
+		[
+			"OAI-SearchBot after Claude-User, in the other order",
+			"OAI-SearchBot/1.0 Claude-User/1.0",
+			CRAWLER,
 		],
 	])("the longest of two tokens decides: %s", (_name, userAgent, expected) => {
-		expect(kindOf({ "user-agent": userAgent })).toBe(expected);
+		expect(kindOf({ "user-agent": userAgent })).toEqual(expected);
 	});
 
-	it("hasCrawlerToken is true only when the longest token is a crawler token", () => {
-		expect(hasCrawlerToken("Diffbot/0.1", true)).toBe(true);
-		expect(hasCrawlerToken("Diffbot-User/1.0", true)).toBe(false);
-		expect(hasCrawlerToken("AI2Bot-DeepResearchEval", true)).toBe(false);
-		expect(hasCrawlerToken("ChatGPT-User GPTBot", true)).toBe(false);
-		expect(hasCrawlerToken("Claude-User OAI-SearchBot", true)).toBe(true);
-		expect(hasCrawlerToken(CHROME_UA, true)).toBe(false);
-		expect(hasCrawlerToken("", true)).toBe(false);
+	it("isCrawler is true only when the longest token is a crawler token", () => {
+		expect(crawlerUa("Diffbot/0.1")).toBe(true);
+		expect(crawlerUa("Diffbot-User/1.0")).toBe(false);
+		expect(crawlerUa("AI2Bot-DeepResearchEval")).toBe(false);
+		expect(crawlerUa("ChatGPT-User GPTBot")).toBe(false);
+		expect(crawlerUa("Claude-User OAI-SearchBot")).toBe(true);
+		expect(crawlerUa(CHROME_UA)).toBe(false);
+		expect(crawlerUa("")).toBe(false);
 	});
 
-	it("gives null to a browser with no agent signal, from a person's IP", () => {
-		expect(kindOf({ "user-agent": CHROME_UA }, PERSON_IP)).toBeNull();
-		expect(kindOf({})).toBeNull();
+	it("isCrawler is false with no user agent and no IP", () => {
+		expect(isCrawler({ headers: {}, ip: null, useBundled: true })).toBe(false);
+		expect(isCrawler({ headers: {}, ip: null })).toBe(false);
+	});
+
+	it("finds no agent in a browser with no agent signal, from a person's IP", () => {
+		expect(kindOf({ "user-agent": CHROME_UA }, PERSON_IP)).toEqual(
+			NOT_AN_AGENT,
+		);
+		expect(kindOf({})).toEqual(NOT_AN_AGENT);
 	});
 
 	it.each([
@@ -276,8 +300,26 @@ describe("detectAgent: the bundled lists", () => {
 		],
 		["a dpop header", { dpop: "eyJhbGciOi" }],
 		["the DPoP authorization scheme", { authorization: "DPoP" }],
+		["the DPoP authorization scheme in lowercase", { authorization: "dpop" }],
 	])("a browser user agent with %s acts for a user", (_name, extra) => {
-		expect(kindOf({ "user-agent": CHROME_UA, ...extra })).toBe("actsForUser");
+		expect(kindOf({ "user-agent": CHROME_UA, ...extra })).toEqual(
+			ACTS_FOR_USER,
+		);
+		expect(kindOf({ "user-agent": CHROME_UA, ...extra }, PERSON_IP)).toEqual(
+			ACTS_FOR_USER,
+		);
+		expect(
+			kindOf({ "user-agent": CHROME_UA, ...extra }, CHATGPT_USER_IP),
+		).toEqual(ACTS_FOR_USER);
+	});
+
+	it("an authorization header that only starts with DPoP makes no agent", () => {
+		expect(
+			kindOf({ "user-agent": CHROME_UA, authorization: "DPoP eyJhbGciOi" }),
+		).toEqual(NOT_AN_AGENT);
+		expect(
+			kindOf({ "user-agent": CHROME_UA, authorization: "Bearer DPoP" }),
+		).toEqual(NOT_AN_AGENT);
 	});
 
 	it("a crawler user agent that signs its request stays a crawler", () => {
@@ -286,44 +328,48 @@ describe("detectAgent: the bundled lists", () => {
 				"user-agent": CLAUDEBOT_UA,
 				"signature-agent": '"https://claude.ai"',
 			}),
-		).toBe("crawler");
-		expect(kindOf({ "user-agent": GPTBOT_UA, dpop: "x" })).toBe("crawler");
+		).toEqual(CRAWLER);
+		expect(kindOf({ "user-agent": GPTBOT_UA, dpop: "x" })).toEqual(CRAWLER);
+		expect(kindOf({ "user-agent": GPTBOT_UA, authorization: "DPoP" })).toEqual(
+			CRAWLER,
+		);
 	});
 
 	it("a browser from a ChatGPT-User range acts for a user", () => {
-		expect(kindOf({ "user-agent": CHROME_UA }, CHATGPT_USER_IP)).toBe(
-			"actsForUser",
+		expect(kindOf({ "user-agent": CHROME_UA }, CHATGPT_USER_IP)).toEqual(
+			ACTS_FOR_USER,
 		);
-		expect(kindOf({}, CHATGPT_USER_IP)).toBe("actsForUser");
+		expect(kindOf({}, CHATGPT_USER_IP)).toEqual(ACTS_FOR_USER);
 	});
 
 	it("a browser from a GPTBot range is a crawler", () => {
-		expect(kindOf({ "user-agent": CHROME_UA }, GPTBOT_IP)).toBe("crawler");
+		expect(kindOf({ "user-agent": CHROME_UA }, GPTBOT_IP)).toEqual(CRAWLER);
+		expect(kindOf({}, GPTBOT_IP)).toEqual(CRAWLER);
 	});
 
 	it("a browser from a crawler IPv6 range is a crawler", () => {
-		expect(kindOf({ "user-agent": CHROME_UA }, CCBOT_IPV6)).toBe("crawler");
+		expect(kindOf({ "user-agent": CHROME_UA }, CCBOT_IPV6)).toEqual(CRAWLER);
 	});
 
 	it("an IPv4-mapped IPv6 address in a crawler range is a crawler", () => {
-		expect(kindOf({ "user-agent": CHROME_UA }, `::ffff:${GPTBOT_IP}`)).toBe(
-			"crawler",
+		expect(kindOf({ "user-agent": CHROME_UA }, `::ffff:${GPTBOT_IP}`)).toEqual(
+			CRAWLER,
 		);
 		expect(
 			kindOf({ "user-agent": CHROME_UA }, `::ffff:${CHATGPT_USER_IP}`),
-		).toBe("actsForUser");
+		).toEqual(ACTS_FOR_USER);
 	});
 
 	it("a token in the user agent decides over the IP range", () => {
-		expect(kindOf({ "user-agent": GPTBOT_UA }, CHATGPT_USER_IP)).toBe(
-			"crawler",
+		expect(kindOf({ "user-agent": GPTBOT_UA }, CHATGPT_USER_IP)).toEqual(
+			CRAWLER,
 		);
-		expect(kindOf({ "user-agent": CHATGPT_USER_UA }, GPTBOT_IP)).toBe(
-			"actsForUser",
+		expect(kindOf({ "user-agent": CHATGPT_USER_UA }, GPTBOT_IP)).toEqual(
+			ACTS_FOR_USER,
 		);
 		expect(
 			kindOf({ "user-agent": "Diffbot-User/1.0" }, `::ffff:${GPTBOT_IP}`),
-		).toBe("actsForUser");
+		).toEqual(ACTS_FOR_USER);
 	});
 
 	it("with no token in the user agent, a crawler range decides even for a signed request", () => {
@@ -332,19 +378,27 @@ describe("detectAgent: the bundled lists", () => {
 				{ "user-agent": CHROME_UA, "signature-agent": '"https://chatgpt.com"' },
 				GPTBOT_IP,
 			),
-		).toBe("crawler");
-		expect(kindOf({ dpop: "x" }, GPTBOT_IP)).toBe("crawler");
-		expect(kindOf({ dpop: "x" }, CHATGPT_USER_IP)).toBe("actsForUser");
+		).toEqual(CRAWLER);
+		expect(kindOf({ dpop: "x" }, GPTBOT_IP)).toEqual(CRAWLER);
+		expect(kindOf({ dpop: "x" }, CHATGPT_USER_IP)).toEqual(ACTS_FOR_USER);
 	});
 
 	it("a garbage IP does not make a crawler", () => {
-		expect(kindOf({ "user-agent": CHATGPT_USER_UA }, "4.227.36")).toBe(
-			"actsForUser",
+		expect(kindOf({ "user-agent": CHATGPT_USER_UA }, "4.227.36")).toEqual(
+			ACTS_FOR_USER,
 		);
-		expect(kindOf({ "user-agent": CHATGPT_USER_UA }, "")).toBe("actsForUser");
+		expect(kindOf({ "user-agent": CHATGPT_USER_UA }, "")).toEqual(
+			ACTS_FOR_USER,
+		);
+		expect(kindOf({ "user-agent": CHROME_UA }, "4.227.36")).toEqual(
+			NOT_AN_AGENT,
+		);
+		expect(kindOf({ "user-agent": CHROME_UA }, `${GPTBOT_IP}:443`)).toEqual(
+			NOT_AN_AGENT,
+		);
 	});
 
-	it("decide is true exactly when detectAgent finds an agent", () => {
+	it("a crawler is always an agent for decide", () => {
 		const inputs: Array<[Record<string, string>, string | null]> = [
 			[{ "user-agent": CHATGPT_USER_UA }, null],
 			[{ "user-agent": GPTBOT_UA }, null],
@@ -352,51 +406,89 @@ describe("detectAgent: the bundled lists", () => {
 			[{ "user-agent": CHROME_UA }, CHATGPT_USER_IP],
 			[{ "user-agent": CHROME_UA }, PERSON_IP],
 			[{ "user-agent": CHROME_UA, authorization: "Bearer" }, null],
+			[{}, CCBOT_IPV6],
+			[{ "user-agent": "Diffbot/0.1" }, PERSON_IP],
 		];
 		expect(
 			inputs.map(([headers, ip]) => decide({ headers, ip, useBundled: true })),
-		).toEqual([true, true, true, true, false, false]);
+		).toEqual([true, true, true, true, false, false, true, true]);
+		expect(
+			inputs.map(([headers, ip]) =>
+				isCrawler({ headers, ip, useBundled: true }),
+			),
+		).toEqual([false, true, true, false, false, false, true, true]);
+	});
+
+	it("every bundled crawler token is an agent token", () => {
+		for (const token of agents.crawlerTokens) {
+			expect(agents.tokens, token).toContain(token);
+			expect(kindOf({ "user-agent": token }), token).toEqual(CRAWLER);
+		}
 	});
 });
 
-describe("detectAgent: the crawler token scan window", () => {
+describe("decide and isCrawler: the user agent scan window", () => {
 	const signed = (userAgent: string) =>
 		kindOf({ "user-agent": userAgent, "signature-agent": '"x"' });
 
 	it("finds a crawler token that ends at unit 1023", () => {
-		expect(signed(`${"x".repeat(1017)}gptbot`)).toBe("crawler");
+		expect(signed(`${"x".repeat(1017)}gptbot`)).toEqual(CRAWLER);
 	});
 
 	it("finds a crawler token that ends at unit 1024", () => {
-		expect(signed(`${"x".repeat(1018)}gptbot`)).toBe("crawler");
+		expect(signed(`${"x".repeat(1018)}gptbot`)).toEqual(CRAWLER);
+		expect(kindOf({ "user-agent": `${"x".repeat(1018)}gptbot` })).toEqual(
+			CRAWLER,
+		);
 	});
 
 	it("misses a crawler token that ends at unit 1025, so the signed agent acts for a user", () => {
-		expect(signed(`${"x".repeat(1019)}gptbot`)).toBe("actsForUser");
+		expect(signed(`${"x".repeat(1019)}gptbot`)).toEqual(ACTS_FOR_USER);
 	});
 
 	it("counts UTF-16 units before lowercasing", () => {
 		expect("İ".toLowerCase()).toHaveLength(2);
-		expect(signed(`${"İ".repeat(1018)}GPTBot`)).toBe("crawler");
+		expect(signed(`${"İ".repeat(1018)}GPTBot`)).toEqual(CRAWLER);
+		expect(signed(`${"İ".repeat(1019)}GPTBot`)).toEqual(ACTS_FOR_USER);
+	});
+
+	it("counts an astral character as two units", () => {
+		expect(kindOf({ "user-agent": `${"😀".repeat(509)}gptbot` })).toEqual(
+			CRAWLER,
+		);
+		expect(kindOf({ "user-agent": `${"😀".repeat(510)}gptbot` })).toEqual(
+			NOT_AN_AGENT,
+		);
 	});
 
 	it("keeps Diffbot-User whole when it ends at unit 1024", () => {
-		expect(kindOf({ "user-agent": `${"x".repeat(1011)}Diffbot-User` })).toBe(
-			"actsForUser",
+		expect(kindOf({ "user-agent": `${"x".repeat(1011)}Diffbot-User` })).toEqual(
+			ACTS_FOR_USER,
 		);
-		expect(kindOf({ "user-agent": `${"x".repeat(1012)}Diffbot-User` })).toBe(
-			"actsForUser",
+		expect(kindOf({ "user-agent": `${"x".repeat(1012)}Diffbot-User` })).toEqual(
+			ACTS_FOR_USER,
 		);
 	});
 
 	it("sees only Diffbot when the window cuts Diffbot-User", () => {
-		expect(kindOf({ "user-agent": `${"x".repeat(1013)}Diffbot-User` })).toBe(
-			"crawler",
+		expect(kindOf({ "user-agent": `${"x".repeat(1013)}Diffbot-User` })).toEqual(
+			CRAWLER,
 		);
 	});
 
 	it("a crawler token past the window does not make an agent of a browser", () => {
-		expect(kindOf({ "user-agent": `${"x".repeat(1019)}gptbot` })).toBeNull();
+		expect(kindOf({ "user-agent": `${"x".repeat(1019)}gptbot` })).toEqual(
+			NOT_AN_AGENT,
+		);
+	});
+
+	it("a crawler token past the window leaves the IP range to decide", () => {
+		expect(
+			kindOf({ "user-agent": `${"x".repeat(1019)}gptbot` }, CHATGPT_USER_IP),
+		).toEqual(ACTS_FOR_USER);
+		expect(
+			kindOf({ "user-agent": `${"x".repeat(1019)}claude-user` }, GPTBOT_IP),
+		).toEqual(CRAWLER);
 	});
 });
 
@@ -429,7 +521,10 @@ async function swapped(overrides: Record<string, unknown> = {}) {
 		headers: Record<string, string>,
 		ip: string | null = null,
 		useBundled = false,
-	) => logic.detectAgent({ headers, ip, useBundled });
+	): Kind => {
+		const input = { headers, ip, useBundled };
+		return { agent: logic.decide(input), crawler: logic.isCrawler(input) };
+	};
 	return { ...logic, kind };
 }
 
@@ -461,49 +556,54 @@ describe("parseRemoteRules: crawler fields", () => {
 	});
 });
 
-describe("detectAgent: after a swap to remote rules", () => {
+describe("decide and isCrawler: after a swap to remote rules", () => {
 	it("uses the remote crawler tokens, in any case", async () => {
 		const { kind } = await swapped();
-		expect(kind({ "user-agent": "ZQCrawler/1.0" })).toBe("crawler");
-		expect(kind({ "user-agent": "zqagent/1.0" })).toBe("actsForUser");
+		expect(kind({ "user-agent": "ZQCrawler/1.0" })).toEqual(CRAWLER);
+		expect(kind({ "user-agent": "zqagent/1.0" })).toEqual(ACTS_FOR_USER);
 	});
 
 	it("a remote token missing from the crawler list acts for a user, even when the bundled list calls it a crawler", async () => {
 		const { kind } = await swapped();
-		expect(kind({ "user-agent": GPTBOT_UA })).toBe("actsForUser");
-		expect(kind({ "user-agent": GPTBOT_UA }, null, true)).toBe("crawler");
+		expect(kind({ "user-agent": GPTBOT_UA })).toEqual(ACTS_FOR_USER);
+		expect(kind({ "user-agent": GPTBOT_UA }, null, true)).toEqual(CRAWLER);
 	});
 
 	it("a crawler token missing from tokens has no effect", async () => {
-		const { kind, hasCrawlerToken } = await swapped();
-		expect(kind({ "user-agent": "zqonlycrawler/1.0" })).toBeNull();
+		const { kind, isCrawler: remoteIsCrawler } = await swapped();
+		expect(kind({ "user-agent": "zqonlycrawler/1.0" })).toEqual(NOT_AN_AGENT);
 		expect(
 			kind({ "user-agent": "zqonlycrawler/1.0", "signature-agent": '"x"' }),
-		).toBe("actsForUser");
-		expect(kind({ "user-agent": "zqonlycrawler/1.0" }, "192.0.2.9")).toBe(
-			"actsForUser",
+		).toEqual(ACTS_FOR_USER);
+		expect(kind({ "user-agent": "zqonlycrawler/1.0" }, "192.0.2.9")).toEqual(
+			ACTS_FOR_USER,
 		);
-		expect(kind({ "user-agent": "zqonlycrawler/1.0" }, "198.18.4.4")).toBe(
-			"crawler",
+		expect(kind({ "user-agent": "zqonlycrawler/1.0" }, "198.18.4.4")).toEqual(
+			CRAWLER,
 		);
-		expect(hasCrawlerToken("zqonlycrawler/1.0")).toBe(false);
+		expect(
+			remoteIsCrawler({
+				headers: { "user-agent": "zqonlycrawler/1.0" },
+				ip: null,
+			}),
+		).toBe(false);
 	});
 
 	it("a remote token decides over the remote IP range", async () => {
 		const { kind } = await swapped();
-		expect(kind({ "user-agent": "zqcrawler/1" }, "192.0.2.9")).toBe("crawler");
-		expect(kind({ "user-agent": "zqagent/1" }, "198.18.4.4")).toBe(
-			"actsForUser",
+		expect(kind({ "user-agent": "zqcrawler/1" }, "192.0.2.9")).toEqual(CRAWLER);
+		expect(kind({ "user-agent": "zqagent/1" }, "198.18.4.4")).toEqual(
+			ACTS_FOR_USER,
 		);
 	});
 
 	it("matches a crawler token in tokens whatever the case of either list", async () => {
-		const { kind, hasCrawlerToken } = await swapped({
+		const { kind } = await swapped({
 			tokens: ["ZQCRAWLER"],
 			crawlerTokens: ["zqCrawler"],
 		});
-		expect(kind({ "user-agent": "zqcrawler/1" })).toBe("crawler");
-		expect(hasCrawlerToken("ZqCrawler/1")).toBe(true);
+		expect(kind({ "user-agent": "zqcrawler/1" })).toEqual(CRAWLER);
+		expect(kind({ "user-agent": "ZqCrawler/1" })).toEqual(CRAWLER);
 	});
 
 	it("a longer crawler token that holds a user token makes a crawler", async () => {
@@ -511,9 +611,10 @@ describe("detectAgent: after a swap to remote rules", () => {
 			tokens: ["zqfetch", "zqfetchbot"],
 			crawlerTokens: ["zqfetchbot"],
 		});
-		expect(kind({ "user-agent": "zqfetchbot/1" })).toBe("crawler");
-		expect(kind({ "user-agent": "zqfetch/1" })).toBe("actsForUser");
-		expect(kind({ "user-agent": "zqfetch/1 zqfetchbot/1" })).toBe("crawler");
+		expect(kind({ "user-agent": "zqfetchbot/1" })).toEqual(CRAWLER);
+		expect(kind({ "user-agent": "zqfetch/1" })).toEqual(ACTS_FOR_USER);
+		expect(kind({ "user-agent": "zqfetch/1 zqfetchbot/1" })).toEqual(CRAWLER);
+		expect(kind({ "user-agent": "zqfetchbot/1 zqfetch/1" })).toEqual(CRAWLER);
 	});
 
 	it("a longer user token that holds a crawler token acts for a user", async () => {
@@ -521,33 +622,50 @@ describe("detectAgent: after a swap to remote rules", () => {
 			tokens: ["zqscan", "zqscan-user"],
 			crawlerTokens: ["zqscan"],
 		});
-		expect(kind({ "user-agent": "zqscan-user/1" })).toBe("actsForUser");
-		expect(kind({ "user-agent": "zqscan/1" })).toBe("crawler");
-		expect(kind({ "user-agent": "zqscan-user/1 zqscan/1" })).toBe(
-			"actsForUser",
+		expect(kind({ "user-agent": "zqscan-user/1" })).toEqual(ACTS_FOR_USER);
+		expect(kind({ "user-agent": "zqscan/1" })).toEqual(CRAWLER);
+		expect(kind({ "user-agent": "zqscan-user/1 zqscan/1" })).toEqual(
+			ACTS_FOR_USER,
+		);
+		expect(kind({ "user-agent": "zqscan/1 zqscan-user/1" })).toEqual(
+			ACTS_FOR_USER,
 		);
 	});
 
-	it("two tokens of equal length, one a crawler, give the same answer in either order", async () => {
+	it("a crawler token wins a tie of equal length, in either order", async () => {
 		const { kind } = await swapped({
 			tokens: ["zqaaaa", "zqbbbb"],
 			crawlerTokens: ["zqbbbb"],
 		});
-		expect(kind({ "user-agent": "zqaaaa/1 zqbbbb/1" })).toBe(
-			kind({ "user-agent": "zqbbbb/1 zqaaaa/1" }),
-		);
+		expect(kind({ "user-agent": "zqaaaa/1 zqbbbb/1" })).toEqual(CRAWLER);
+		expect(kind({ "user-agent": "zqbbbb/1 zqaaaa/1" })).toEqual(CRAWLER);
+		expect(kind({ "user-agent": "zqaaaa/1" })).toEqual(ACTS_FOR_USER);
+	});
+
+	it("a crawler token wins a tie against several user tokens of equal length", async () => {
+		const { kind } = await swapped({
+			tokens: ["zqaaaa", "zqbbbb", "zqcccc"],
+			crawlerTokens: ["zqbbbb"],
+		});
+		expect(kind({ "user-agent": "zqaaaa zqbbbb zqcccc" })).toEqual(CRAWLER);
+		expect(kind({ "user-agent": "zqcccc zqaaaa zqbbbb" })).toEqual(CRAWLER);
+		expect(kind({ "user-agent": "zqbbbb zqcccc zqaaaa" })).toEqual(CRAWLER);
 	});
 
 	it("a range marked crawler makes a crawler, a range marked false makes a user agent", async () => {
 		const { kind } = await swapped();
 		const browser = { "user-agent": CHROME_UA };
-		expect(kind(browser, "198.18.4.4")).toBe("crawler");
-		expect(kind(browser, "2001:db8:2::9")).toBe("crawler");
-		expect(kind(browser, "::ffff:198.18.4.4")).toBe("crawler");
-		expect(kind(browser, "192.0.2.9")).toBe("actsForUser");
-		expect(kind(browser, "2001:db8:1::9")).toBe("actsForUser");
-		expect(kind(browser, "::ffff:192.0.2.9")).toBe("actsForUser");
-		expect(kind(browser, GPTBOT_IP)).toBeNull();
+		expect(kind(browser, "198.18.4.4")).toEqual(CRAWLER);
+		expect(kind(browser, "198.18.0.0")).toEqual(CRAWLER);
+		expect(kind(browser, "198.18.255.255")).toEqual(CRAWLER);
+		expect(kind(browser, "2001:db8:2::9")).toEqual(CRAWLER);
+		expect(kind(browser, "::ffff:198.18.4.4")).toEqual(CRAWLER);
+		expect(kind(browser, "192.0.2.9")).toEqual(ACTS_FOR_USER);
+		expect(kind(browser, "2001:db8:1::9")).toEqual(ACTS_FOR_USER);
+		expect(kind(browser, "::ffff:192.0.2.9")).toEqual(ACTS_FOR_USER);
+		expect(kind(browser, "198.19.0.0")).toEqual(NOT_AN_AGENT);
+		expect(kind(browser, "198.17.255.255")).toEqual(NOT_AN_AGENT);
+		expect(kind(browser, GPTBOT_IP)).toEqual(NOT_AN_AGENT);
 	});
 
 	it("an IP in both a crawler range and a user range is a crawler, whatever the order of the ranges", async () => {
@@ -556,43 +674,48 @@ describe("detectAgent: after a swap to remote rules", () => {
 			{ ipv4: ["192.0.2.128/25"], ipv6: [], crawler: true },
 		];
 		const first = await swapped({ ipRanges: overlap });
-		expect(first.kind({ "user-agent": CHROME_UA }, "192.0.2.200")).toBe(
-			"crawler",
+		expect(first.kind({ "user-agent": CHROME_UA }, "192.0.2.200")).toEqual(
+			CRAWLER,
 		);
-		expect(first.kind({ "user-agent": CHROME_UA }, "192.0.2.100")).toBe(
-			"actsForUser",
+		expect(first.kind({ "user-agent": CHROME_UA }, "192.0.2.100")).toEqual(
+			ACTS_FOR_USER,
 		);
 		const second = await swapped({ ipRanges: [...overlap].reverse() });
-		expect(second.kind({ "user-agent": CHROME_UA }, "192.0.2.200")).toBe(
-			"crawler",
+		expect(second.kind({ "user-agent": CHROME_UA }, "192.0.2.200")).toEqual(
+			CRAWLER,
 		);
-		expect(second.kind({ "user-agent": CHROME_UA }, "192.0.2.100")).toBe(
-			"actsForUser",
+		expect(second.kind({ "user-agent": CHROME_UA }, "192.0.2.100")).toEqual(
+			ACTS_FOR_USER,
 		);
 	});
 
 	it("the bundled lists ignore the remote crawler ranges and tokens", async () => {
 		const { kind } = await swapped();
-		expect(kind({ "user-agent": CHROME_UA }, "198.18.4.4", true)).toBeNull();
-		expect(kind({ "user-agent": "zqcrawler/1", dpop: "x" }, null, true)).toBe(
-			"actsForUser",
+		expect(kind({ "user-agent": CHROME_UA }, "198.18.4.4", true)).toEqual(
+			NOT_AN_AGENT,
 		);
-		expect(kind({ "user-agent": CHROME_UA }, GPTBOT_IP, true)).toBe("crawler");
+		expect(
+			kind({ "user-agent": "zqcrawler/1", dpop: "x" }, null, true),
+		).toEqual(ACTS_FOR_USER);
+		expect(kind({ "user-agent": CHROME_UA }, GPTBOT_IP, true)).toEqual(CRAWLER);
+		expect(kind({ "user-agent": CHROME_UA }, CHATGPT_USER_IP, true)).toEqual(
+			ACTS_FOR_USER,
+		);
 	});
 
-	it("hasCrawlerToken and isCrawlerIp follow the swap and the bundled switch", async () => {
-		const { hasCrawlerToken, isCrawlerIp } = await swapped();
-		expect(hasCrawlerToken("ZQCRAWLER")).toBe(true);
-		expect(hasCrawlerToken("ZQCRAWLER", true)).toBe(false);
-		expect(hasCrawlerToken("GPTBot")).toBe(false);
-		expect(hasCrawlerToken("GPTBot", true)).toBe(true);
-		expect(isCrawlerIp("198.18.0.0")).toBe(true);
-		expect(isCrawlerIp("198.18.255.255")).toBe(true);
-		expect(isCrawlerIp("198.19.0.0")).toBe(false);
-		expect(isCrawlerIp("198.17.255.255")).toBe(false);
-		expect(isCrawlerIp("192.0.2.9")).toBe(false);
-		expect(isCrawlerIp(GPTBOT_IP, true)).toBe(true);
-		expect(isCrawlerIp(CHATGPT_USER_IP, true)).toBe(false);
+	it("the remote lists replace the bundled ones when useBundled is off", async () => {
+		const { kind } = await swapped();
+		expect(kind({ "user-agent": "ZQCRAWLER" })).toEqual(CRAWLER);
+		expect(kind({ "user-agent": "ZQCRAWLER" }, null, true)).toEqual(
+			NOT_AN_AGENT,
+		);
+		expect(kind({ "user-agent": "GPTBot" })).toEqual(ACTS_FOR_USER);
+		expect(kind({ "user-agent": "GPTBot" }, null, true)).toEqual(CRAWLER);
+		expect(kind({ "user-agent": CHROME_UA }, GPTBOT_IP)).toEqual(NOT_AN_AGENT);
+		expect(kind({ "user-agent": CHROME_UA }, CHATGPT_USER_IP)).toEqual(
+			NOT_AN_AGENT,
+		);
+		expect(kind({ "user-agent": CLAUDE_USER_UA })).toEqual(NOT_AN_AGENT);
 	});
 
 	it("a malformed crawler range throws and keeps the current rules", async () => {
@@ -612,17 +735,14 @@ describe("detectAgent: after a swap to remote rules", () => {
 				/malformed range|invalid|range/i,
 			);
 		}
-		expect(
-			logic.detectAgent({
-				headers: { "user-agent": GPTBOT_UA },
-				ip: null,
-			}),
-		).toBe("actsForUser");
-		expect(
-			logic.detectAgent({
-				headers: { "user-agent": CHROME_UA },
-				ip: "198.18.1.1",
-			}),
-		).toBe("crawler");
+		const gptbot = { headers: { "user-agent": GPTBOT_UA }, ip: null };
+		expect(logic.decide(gptbot)).toBe(true);
+		expect(logic.isCrawler(gptbot)).toBe(false);
+		const fromCrawlerRange = {
+			headers: { "user-agent": CHROME_UA },
+			ip: "198.18.1.1",
+		};
+		expect(logic.decide(fromCrawlerRange)).toBe(true);
+		expect(logic.isCrawler(fromCrawlerRange)).toBe(true);
 	});
 });

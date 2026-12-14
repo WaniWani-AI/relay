@@ -4,13 +4,6 @@ using System.IO;
 
 namespace Waniwani.Relay
 {
-    internal enum AgentKind
-    {
-        None,
-        Crawler,
-        ActsForUser,
-    }
-
     internal sealed class AgentRules
     {
         private const int MaxScannedUserAgent = 1024;
@@ -150,13 +143,6 @@ namespace Waniwani.Relay
             return ScanTokens(userAgent, false) != null;
         }
 
-        /// <summary>True when the longest token in the user agent is a crawler token, so <c>Diffbot-User</c> is not the crawler <c>Diffbot</c>. A crawler token wins a tie.</summary>
-        public bool HasCrawlerToken(string userAgent)
-        {
-            var token = ScanTokens(userAgent, true);
-            return token != null && _crawlerTokens.Contains(token);
-        }
-
         private string? ScanTokens(string userAgent, bool longest)
         {
             var scanned = userAgent.Length > MaxScannedUserAgent ? userAgent.Substring(0, MaxScannedUserAgent) : userAgent;
@@ -194,25 +180,18 @@ namespace Waniwani.Relay
 
         public bool Decide(IReadOnlyDictionary<string, string> cappedHeaders, string? ip)
         {
-            return Detect(cappedHeaders, ip) != AgentKind.None;
-        }
-
-        /// <summary><see cref="AgentKind.Crawler"/> for an AI agent that indexes pages or collects training data, <see cref="AgentKind.ActsForUser"/> for any other AI agent, and <see cref="AgentKind.None"/> for a request that does not come from an AI agent. The longest token in the user agent decides, and a crawler token wins a tie. With no token, a crawler IP range decides.</summary>
-        public AgentKind Detect(IReadOnlyDictionary<string, string> cappedHeaders, string? ip)
-        {
-            var hasUserAgent = cappedHeaders.TryGetValue("user-agent", out var userAgent);
-            var agent = (hasUserAgent && HasAgentToken(userAgent))
+            return (cappedHeaders.TryGetValue("user-agent", out var userAgent) && HasAgentToken(userAgent))
                 || cappedHeaders.ContainsKey("signature-agent")
                 || cappedHeaders.ContainsKey("dpop")
                 || (cappedHeaders.TryGetValue("authorization", out var authorization) && string.Equals(Text.ToLowerJs(authorization), "dpop", StringComparison.Ordinal))
                 || (ip != null && IsAgentIp(ip));
-            if (!agent)
-            {
-                return AgentKind.None;
-            }
-            var token = hasUserAgent ? ScanTokens(userAgent, true) : null;
-            var crawler = token == null ? ip != null && IsCrawlerIp(ip) : _crawlerTokens.Contains(token);
-            return crawler ? AgentKind.Crawler : AgentKind.ActsForUser;
+        }
+
+        /// <summary>True for an AI agent that indexes pages or collects training data. The longest token in the user agent decides, so <c>Diffbot-User</c> is not the crawler <c>Diffbot</c>, and a crawler token wins a tie. With no token, a crawler IP range decides. A crawler is always an agent for <see cref="Decide"/>.</summary>
+        public bool IsCrawler(IReadOnlyDictionary<string, string> cappedHeaders, string? ip)
+        {
+            var token = cappedHeaders.TryGetValue("user-agent", out var userAgent) ? ScanTokens(userAgent, true) : null;
+            return token == null ? ip != null && IsCrawlerIp(ip) : _crawlerTokens.Contains(token);
         }
     }
 
