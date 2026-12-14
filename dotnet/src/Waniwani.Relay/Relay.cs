@@ -72,7 +72,7 @@ namespace Waniwani.Relay
         /// <summary>Reads the request body for a <c>QUERY</c> on <c>/.well-known/search</c> and leaves it readable for the site. Returns null when the body is longer than <c>maxBytes</c> or slower than the deadline.</summary>
         public Func<int, TimeSpan, Task<byte[]?>>? ReadBody { get; set; }
 
-        internal bool? Agent { get; set; }
+        internal AgentKind? Agent { get; set; }
     }
 
     /// <summary>The answer that the adapter writes in place of the site response.</summary>
@@ -252,20 +252,20 @@ namespace Waniwani.Relay
                 return false;
             }
             StartRulesRefresh();
-            var agent = MatchesAgent(request);
+            var agent = DetectAgent(request);
             request.Agent = agent;
-            return agent;
+            return agent != AgentKind.None;
         }
 
-        private bool MatchesAgent(RelayRequest request)
+        private AgentKind DetectAgent(RelayRequest request)
         {
             try
             {
-                return CurrentRules().Decide(CappedHeaders.Read(request.Headers), ClientIpOf(request));
+                return CurrentRules().Detect(CappedHeaders.Read(request.Headers), ClientIpOf(request));
             }
             catch
             {
-                return false;
+                return AgentKind.None;
             }
         }
 
@@ -464,7 +464,8 @@ namespace Waniwani.Relay
             {
                 return null;
             }
-            if (!search && !(request.Agent ?? MatchesAgent(request)) && !Accept.PrefersMarkdown(accept))
+            var agent = search ? AgentKind.None : request.Agent ?? DetectAgent(request);
+            if (!search && agent == AgentKind.None && !Accept.PrefersMarkdown(accept))
             {
                 return null;
             }
@@ -498,7 +499,7 @@ namespace Waniwani.Relay
             {
                 format = PageFormat.Markdown;
             }
-            else if (rules.UserAgentTokens.Any(token => userAgent.IndexOf(token, StringComparison.Ordinal) >= 0))
+            else if (agent == AgentKind.ActsForUser)
             {
                 format = Accept.PageFormatOf(accept);
             }

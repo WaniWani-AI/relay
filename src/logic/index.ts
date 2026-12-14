@@ -1,2 +1,7 @@
-export { type DecideInput, decide } from "./decide";
+export {
+	type AgentKind,
+	type DecideInput,
+	decide,
+	detectAgent,
+} from "./decide";
 export { aiAssistantReferer, aiAssistantUtmSource } from "./referral";

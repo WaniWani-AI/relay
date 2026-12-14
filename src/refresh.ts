@@ -12,8 +12,12 @@ export function parseRemoteRules(body: unknown): MatchRules | null {
 	if (!isObject(body) || body.version !== 1) {
 		return null;
 	}
-	const { tokens, ipRanges } = body;
-	if (!isStringArray(tokens) || !Array.isArray(ipRanges)) {
+	const { tokens, crawlerTokens, ipRanges } = body;
+	if (
+		!isStringArray(tokens) ||
+		!isStringArray(crawlerTokens) ||
+		!Array.isArray(ipRanges)
+	) {
 		return null;
 	}
 	const ranges: MatchRules["ipRanges"] = [];
@@ -21,14 +25,20 @@ export function parseRemoteRules(body: unknown): MatchRules | null {
 		if (
 			!isObject(range) ||
 			!isStringArray(range.ipv4) ||
-			!isStringArray(range.ipv6)
+			!isStringArray(range.ipv6) ||
+			typeof range.crawler !== "boolean"
 		) {
 			return null;
 		}
-		ranges.push({ ipv4: range.ipv4, ipv6: range.ipv6 });
+		ranges.push({
+			ipv4: range.ipv4,
+			ipv6: range.ipv6,
+			crawler: range.crawler,
+		});
 	}
 	return {
 		tokens: tokens.map((token) => token.toLowerCase()),
+		crawlerTokens: crawlerTokens.map((token) => token.toLowerCase()),
 		ipRanges: ranges,
 	};
 }

@@ -31,10 +31,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude-user"
-				],
 				"deadlines": {
 					"headersMs": 50,
 					"bodyMs": 50,
@@ -87,10 +83,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude-user"
-				],
 				"deadlines": {
 					"headersMs": 50,
 					"bodyMs": 50,
@@ -143,10 +135,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude-user"
-				],
 				"deadlines": {
 					"headersMs": 50,
 					"bodyMs": 50,
@@ -199,10 +187,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude-user"
-				],
 				"deadlines": {
 					"headersMs": 50,
 					"bodyMs": 50,
@@ -254,10 +238,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude-user"
-				],
 				"deadlines": {
 					"headersMs": 0.5,
 					"bodyMs": 1.5,
@@ -422,10 +402,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude-user"
-				],
 				"deadlines": {
 					"headersMs": 50,
 					"bodyMs": 50,
@@ -564,10 +540,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/x",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude-user"
-				],
 				"deadlines": {
 					"headersMs": 50,
 					"bodyMs": 50,
@@ -618,7 +590,7 @@
 			"expected": null
 		},
 		{
-			"name": "tokens cleaned",
+			"name": "user agent tokens are ignored",
 			"input": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
@@ -649,10 +621,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude"
-				],
 				"deadlines": {
 					"headersMs": 50,
 					"bodyMs": 50,
@@ -675,7 +643,7 @@
 			}
 		},
 		{
-			"name": "tokens not strings",
+			"name": "user agent tokens that are not strings are ignored",
 			"input": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
@@ -701,7 +669,29 @@
 					}
 				]
 			},
-			"expected": null
+			"expected": {
+				"version": 1,
+				"pagesUrl": "https://pages.test/serve/tok/pages",
+				"deadlines": {
+					"headersMs": 50,
+					"bodyMs": 50,
+					"askMs": 3000
+				},
+				"maxBodyBytes": 1000,
+				"sites": [
+					{
+						"hostname": "www.example.com",
+						"blockedUserAgentTokens": [],
+						"agentPages": {
+							"enabled": true,
+							"paths": [
+								"/pricing",
+								"/products/*"
+							]
+						}
+					}
+				]
+			}
 		},
 		{
 			"name": "sites missing",
@@ -739,10 +729,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude-user"
-				],
 				"deadlines": {
 					"headersMs": 50,
 					"bodyMs": 50,
@@ -783,10 +769,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude-user"
-				],
 				"deadlines": {
 					"headersMs": 50,
 					"bodyMs": 50,
@@ -837,10 +819,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude-user"
-				],
 				"deadlines": {
 					"headersMs": 50,
 					"bodyMs": 50,
@@ -995,10 +973,6 @@
 			"expected": {
 				"version": 1,
 				"pagesUrl": "https://pages.test/serve/tok/pages",
-				"userAgentTokens": [
-					"chatgpt-user",
-					"claude-user"
-				],
 				"deadlines": {
 					"headersMs": 50,
 					"bodyMs": 50,

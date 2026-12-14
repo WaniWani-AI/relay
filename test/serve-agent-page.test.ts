@@ -237,7 +237,6 @@ describe("serveAgentPage: the rules file", () => {
 		["no envelope", () => Response.json(siteRules())],
 		["version 2", rulesAnswer(siteRules({ version: 2 }))],
 		["no pagesUrl", rulesAnswer(siteRules({ pagesUrl: undefined }))],
-		["string tokens", rulesAnswer(siteRules({ userAgentTokens: "claude" }))],
 		["no deadlines", rulesAnswer(siteRules({ deadlines: null }))],
 		[
 			"a zero deadline",
@@ -404,12 +403,306 @@ describe("serveAgentPage: user agents", () => {
 		expect((await serve(request))?.status).toBe(200);
 	});
 
-	it("ignores an empty token", async () => {
-		const { serve } = await setup({
-			[RULES_URL]: rulesAnswer(siteRules({ userAgentTokens: [""] })),
+	it.each<[string, unknown]>([
+		["missing", undefined],
+		["empty", []],
+		["an empty token", [""]],
+		["a string", "claude"],
+		["null", null],
+		["a number among strings", ["a", 1]],
+		["a list without the agent's token", ["someone-else"]],
+	])(
+		"serves ChatGPT-User whatever the site rules hold in userAgentTokens: %s",
+		async (_name, userAgentTokens) => {
+			const { serve, urls } = await setup({
+				[RULES_URL]: rulesAnswer(siteRules({ userAgentTokens })),
+				[PRICING_URL]: page(),
+			});
+			expect((await serve())?.status).toBe(200);
+			expect(urls()).toEqual([RULES_URL, PRICING_URL]);
+		},
+	);
+
+	it("never serves a browser HTML because userAgentTokens names a token of its user agent", async () => {
+		const { serve, urls } = await setup({
+			[RULES_URL]: rulesAnswer(
+				siteRules({ userAgentTokens: ["mozilla", "chrome", "safari"] }),
+			),
 			[PRICING_URL]: page(),
 		});
-		expect(await serve()).toBeNull();
+		const request = new Request(`https://${HOST}/pricing`, {
+			headers: {
+				"user-agent":
+					"Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
+				accept: "text/html,*/*;q=0.8",
+			},
+		});
+		expect(await serve(request)).toBeNull();
+		expect(urls()).toEqual([]);
+	});
+});
+
+const AGENT_RULES_URL = `${API_URL}/api/v2/agent-traffic/rules`;
+const CHROME =
+	"Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36";
+const CLAUDEBOT =
+	"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)";
+const CLAUDE_USER = "Claude-User/1.0 (+https://anthropic.com)";
+const GPTBOT = "Mozilla/5.0 (compatible; GPTBot/1.2)";
+const CHATGPT_USER_IP = "4.151.71.177";
+const GPTBOT_IP = "4.227.36.5";
+
+const echoFormat: Handler = (_url, init) => {
+	const accept = new Headers(init?.headers).get("accept");
+	return accept === "text/html"
+		? new Response("<h1>Pricing</h1>", {
+				headers: { "content-type": "text/html; charset=utf-8" },
+			})
+		: new Response("# Pricing", {
+				headers: { "content-type": "text/markdown; charset=utf-8" },
+			});
+};
+
+async function servedFormat(
+	headers: Record<string, string>,
+	path = "/pricing",
+) {
+	const { serve, calls } = await setup({
+		[RULES_URL]: rulesAnswer(
+			siteRules({
+				sites: [
+					{
+						hostname: HOST,
+						agentPages: {
+							enabled: true,
+							paths: ["/pricing", "/.well-known/search"],
+						},
+					},
+				],
+			}),
+		),
+		[PRICING_URL]: echoFormat,
+		[`${PAGES_URL}/${HOST}/.well-known/search?q=price`]: echoFormat,
+	});
+	const response = await serve(
+		new Request(`https://${HOST}${path}`, { headers }),
+	);
+	const pageCalls = calls.filter((call) => call.url.startsWith(PAGES_URL));
+	const asked = pageCalls.map((call) =>
+		new Headers(call.init?.headers).get("accept"),
+	);
+	return {
+		status: response?.status ?? null,
+		asked,
+		contentType: response?.headers.get("content-type") ?? null,
+	};
+}
+
+describe("serveAgentPage: the detection of isAgent decides", () => {
+	it.each<[string, Record<string, string>, string | null]>([
+		[
+			"a browser that signs with signature-agent",
+			{ "user-agent": CHROME, "signature-agent": '"https://chatgpt.com"' },
+			"text/html",
+		],
+		[
+			"a browser with a dpop header",
+			{ "user-agent": CHROME, dpop: "x" },
+			"text/html",
+		],
+		[
+			"a browser with the DPoP authorization scheme",
+			{ "user-agent": CHROME, authorization: "DPoP eyJhbGciOi" },
+			"text/html",
+		],
+		[
+			"a browser from a ChatGPT-User range",
+			{ "user-agent": CHROME, "x-forwarded-for": CHATGPT_USER_IP },
+			"text/html",
+		],
+		[
+			"a browser from a ChatGPT-User range that asks for Markdown at q 0.1",
+			{
+				"user-agent": CHROME,
+				"x-forwarded-for": CHATGPT_USER_IP,
+				accept: "text/html, text/markdown;q=0.1",
+			},
+			"text/markdown",
+		],
+		["Claude-User with no accept", { "user-agent": CLAUDE_USER }, "text/html"],
+		[
+			"Claude-User from a GPTBot range",
+			{ "user-agent": CLAUDE_USER, "x-forwarded-for": GPTBOT_IP },
+			"text/html",
+		],
+		[
+			"Diffbot-User, whose token holds the crawler token diffbot",
+			{ "user-agent": "Mozilla/5.0 (compatible; Diffbot-User/1.0)" },
+			"text/html",
+		],
+		[
+			"a signed browser from a ChatGPT-User range",
+			{
+				"user-agent": CHROME,
+				"x-forwarded-for": CHATGPT_USER_IP,
+				"signature-agent": '"https://chatgpt.com"',
+			},
+			"text/html",
+		],
+		[
+			"Claude-User that names Markdown below HTML",
+			{ "user-agent": CLAUDE_USER, accept: "text/markdown;q=0.5, text/html" },
+			"text/markdown",
+		],
+		[
+			"Claude-User that names Markdown at q 0.001",
+			{ "user-agent": CLAUDE_USER, accept: "text/html, text/markdown;q=0.001" },
+			"text/markdown",
+		],
+		[
+			"Claude-User that names Markdown at q 0",
+			{ "user-agent": CLAUDE_USER, accept: "text/markdown;q=0, text/html" },
+			"text/html",
+		],
+		[
+			"a crawler that prefers Markdown",
+			{ "user-agent": CLAUDEBOT, accept: "text/markdown, text/html;q=0.5" },
+			"text/markdown",
+		],
+		[
+			"a crawler that prefers Markdown at equal q",
+			{ "user-agent": CLAUDEBOT, accept: "text/html, text/markdown" },
+			"text/markdown",
+		],
+	])("%s gets the page as %s", async (_name, headers, expected) => {
+		const result = await servedFormat(headers);
+		expect(result.asked).toEqual([expected]);
+		expect(result.status).toBe(200);
+	});
+
+	it.each<[string, Record<string, string>]>([
+		["a crawler with no accept", { "user-agent": CLAUDEBOT }],
+		[
+			"a crawler that asks for HTML",
+			{ "user-agent": CLAUDEBOT, accept: "text/html,*/*;q=0.8" },
+		],
+		[
+			"a crawler that names Markdown below HTML",
+			{ "user-agent": CLAUDEBOT, accept: "text/markdown;q=0.5, text/html" },
+		],
+		[
+			"a crawler that signs its request",
+			{ "user-agent": CLAUDEBOT, "signature-agent": '"https://claude.ai"' },
+		],
+		[
+			"a browser from a GPTBot range",
+			{ "user-agent": CHROME, "x-forwarded-for": GPTBOT_IP },
+		],
+		[
+			"a browser that names Markdown below HTML",
+			{ "user-agent": CHROME, accept: "text/markdown;q=0.5, text/html" },
+		],
+		[
+			"GPTBot from a ChatGPT-User range",
+			{ "user-agent": GPTBOT, "x-forwarded-for": CHATGPT_USER_IP },
+		],
+		[
+			"a signed browser from a GPTBot range",
+			{
+				"user-agent": CHROME,
+				"x-forwarded-for": GPTBOT_IP,
+				"signature-agent": '"https://chatgpt.com"',
+			},
+		],
+	])("%s gets the site", async (_name, headers) => {
+		const result = await servedFormat(headers);
+		expect(result).toEqual({ status: null, asked: [], contentType: null });
+	});
+
+	it("a crawler that asks for HTML on /.well-known/search gets Markdown", async () => {
+		const result = await servedFormat(
+			{ "user-agent": CLAUDEBOT, accept: "text/html" },
+			"/.well-known/search?q=price",
+		);
+		expect(result.asked).toEqual(["text/markdown"]);
+		expect(result.status).toBe(200);
+	});
+});
+
+describe("serveAgentPage: after isAgent loads remote rules", () => {
+	async function afterSwap() {
+		const relay = await freshRelay();
+		stubFetch({
+			[AGENT_RULES_URL]: () =>
+				Response.json({
+					success: true,
+					message: "success",
+					data: {
+						version: 1,
+						tokens: ["zqagent", "gptbot", "zqcrawler"],
+						crawlerTokens: ["zqcrawler"],
+						ipRanges: [{ ipv4: ["198.18.0.0/16"], ipv6: [], crawler: true }],
+					},
+				}),
+			[RULES_URL]: rulesAnswer(),
+			[PRICING_URL]: echoFormat,
+		});
+		const pending: Promise<unknown>[] = [];
+		relay.isAgent(new Request(`https://${HOST}/`), {
+			apiUrl: API_URL,
+			waitUntil: (promise) => {
+				pending.push(promise);
+			},
+		});
+		await Promise.all(pending);
+		const both = async (headers: Record<string, string>) => {
+			const request = () => new Request(`https://${HOST}/pricing`, { headers });
+			const agent = relay.isAgent(request(), { apiUrl: API_URL });
+			const response = await relay.serveAgentPage(request(), {
+				key: KEY,
+				apiUrl: API_URL,
+			});
+			return {
+				agent,
+				contentType: response?.headers.get("content-type") ?? null,
+			};
+		};
+		return { both };
+	}
+
+	it("serves HTML to a token only the remote list knows", async () => {
+		const { both } = await afterSwap();
+		expect(await both({ "user-agent": "zqagent/1.0" })).toEqual({
+			agent: true,
+			contentType: "text/html; charset=utf-8",
+		});
+	});
+
+	it("serves HTML to GPTBot when the remote list keeps it off the crawler list", async () => {
+		const { both } = await afterSwap();
+		expect(await both({ "user-agent": GPTBOT })).toEqual({
+			agent: true,
+			contentType: "text/html; charset=utf-8",
+		});
+	});
+
+	it("gives the site to a remote crawler token and to a remote crawler range", async () => {
+		const { both } = await afterSwap();
+		expect(await both({ "user-agent": "zqcrawler/1.0" })).toEqual({
+			agent: true,
+			contentType: null,
+		});
+		expect(
+			await both({ "user-agent": CHROME, "x-forwarded-for": "198.18.3.3" }),
+		).toEqual({ agent: true, contentType: null });
+	});
+
+	it("gives the site to Claude-User once the remote list drops its token", async () => {
+		const { both } = await afterSwap();
+		expect(await both({ "user-agent": CLAUDE_USER })).toEqual({
+			agent: false,
+			contentType: null,
+		});
 	});
 });
 

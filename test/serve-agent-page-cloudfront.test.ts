@@ -987,3 +987,166 @@ describe("serveAgentPage on CloudFront: the page URL it fetches", () => {
 		},
 	);
 });
+
+describe("handleViewerRequest: the detection of isAgent decides, as in serveAgentPage", () => {
+	const CHATGPT_USER_IP = "4.151.71.177";
+	const GPTBOT_IP = "4.227.36.5";
+	const SEARCH_URI = "/.well-known/search";
+	const searchSite = site({
+		blockedUserAgentTokens: [],
+		agentPages: { enabled: true, paths: ["/pricing", SEARCH_URI] },
+	});
+
+	async function viewed(
+		init: {
+			userAgent?: string;
+			accept?: string;
+			clientIp?: string;
+			uri?: string;
+			headers?: CloudFrontRequest["headers"];
+		} = {},
+	) {
+		const { view, calls } = await setup({
+			[RULES_URL]: rulesAnswer(siteRules([searchSite])),
+		});
+		const request = {
+			...viewerRequest({
+				userAgent: init.userAgent,
+				uri: init.uri,
+				headers: {
+					...(init.accept === undefined
+						? {}
+						: { accept: header("Accept", init.accept) }),
+					...init.headers,
+				},
+			}),
+			clientIp: init.clientIp ?? PERSON_IP,
+		};
+		const result = await view(request);
+		const botListFetches = calls.filter(
+			(call) => call.url === BOT_LIST_URL,
+		).length;
+		return { result, uri: request.uri, botListFetches };
+	}
+
+	it.each<[string, Parameters<typeof viewed>[0], string, string]>([
+		[
+			"a browser that signs with signature-agent",
+			{
+				userAgent: CHROME_UA,
+				headers: {
+					"signature-agent": header("Signature-Agent", '"https://chatgpt.com"'),
+				},
+			},
+			"html",
+			CHROME_UA,
+		],
+		[
+			"a browser from a ChatGPT-User range",
+			{ userAgent: CHROME_UA, clientIp: CHATGPT_USER_IP },
+			"html",
+			CHROME_UA,
+		],
+		[
+			"Claude-User from a GPTBot range",
+			{ userAgent: CLAUDE_USER_UA, clientIp: GPTBOT_IP },
+			"html",
+			CLAUDE_USER_UA,
+		],
+		[
+			"Diffbot-User, whose token holds the crawler token diffbot",
+			{ userAgent: "Mozilla/5.0 (compatible; Diffbot-User/1.0)" },
+			"html",
+			"Mozilla/5.0 (compatible; Diffbot-User/1.0)",
+		],
+		[
+			"Claude-User that names Markdown below HTML",
+			{
+				userAgent: CLAUDE_USER_UA,
+				accept: "text/markdown;q=0.5, text/html",
+			},
+			"markdown",
+			CLAUDE_USER_UA,
+		],
+		[
+			"Claude-User that names Markdown at q 0",
+			{ userAgent: CLAUDE_USER_UA, accept: "text/markdown;q=0, text/html" },
+			"html",
+			CLAUDE_USER_UA,
+		],
+		[
+			"a crawler that prefers Markdown",
+			{ userAgent: CLAUDEBOT_UA, accept: "text/markdown, text/html;q=0.5" },
+			"markdown",
+			CLAUDEBOT_UA,
+		],
+	])("marks %s with the %s format", async (_name, init, format, userAgent) => {
+		const { result, uri } = await viewed(init);
+		expect(result).toBeNull();
+		expect(uri).toBe(marked("/pricing", HOST, format, { userAgent }));
+	});
+
+	it.each<[string, Parameters<typeof viewed>[0]]>([
+		["a crawler with no accept", { userAgent: CLAUDEBOT_UA }],
+		[
+			"a crawler that names Markdown below HTML",
+			{ userAgent: CLAUDEBOT_UA, accept: "text/markdown;q=0.5, text/html" },
+		],
+		[
+			"a crawler that signs its request",
+			{
+				userAgent: CLAUDEBOT_UA,
+				headers: {
+					"signature-agent": header("Signature-Agent", '"https://claude.ai"'),
+				},
+			},
+		],
+		[
+			"a browser from a GPTBot range",
+			{ userAgent: CHROME_UA, clientIp: GPTBOT_IP },
+		],
+		[
+			"GPTBot from a ChatGPT-User range",
+			{ userAgent: GPTBOT_UA, clientIp: CHATGPT_USER_IP },
+		],
+		[
+			"an IPv4-mapped GPTBot address",
+			{ userAgent: CHROME_UA, clientIp: `::ffff:${GPTBOT_IP}` },
+		],
+	])("leaves %s unmarked", async (_name, init) => {
+		const { result, uri } = await viewed(init);
+		expect(result).toBeNull();
+		expect(uri).toBe("/pricing");
+	});
+
+	it("marks a crawler that asks for HTML on the search path as Markdown, without a bot list refresh", async () => {
+		const { uri, botListFetches } = await viewed({
+			userAgent: CLAUDEBOT_UA,
+			accept: "text/html",
+			uri: SEARCH_URI,
+		});
+		expect(uri).toBe(
+			marked(SEARCH_URI, HOST, "markdown", { userAgent: CLAUDEBOT_UA }),
+		);
+		expect(botListFetches).toBe(0);
+	});
+
+	it("starts no bot list refresh for a request that prefers Markdown", async () => {
+		const { uri, botListFetches } = await viewed({
+			userAgent: CLAUDEBOT_UA,
+			accept: "text/markdown",
+		});
+		expect(uri).toBe(
+			marked("/pricing", HOST, "markdown", { userAgent: CLAUDEBOT_UA }),
+		);
+		expect(botListFetches).toBe(0);
+	});
+
+	it("starts one bot list refresh for a page request that does not prefer Markdown", async () => {
+		const { botListFetches } = await viewed({
+			userAgent: CLAUDE_USER_UA,
+			accept: "text/markdown;q=0.5, text/html",
+		});
+		expect(botListFetches).toBe(1);
+	});
+});

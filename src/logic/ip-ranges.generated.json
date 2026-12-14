@@ -3,6 +3,7 @@
 		{
 			"bot": "GPTBot",
 			"url": "https://openai.com/gptbot.json",
+			"crawler": true,
 			"ipv4": [
 				"4.227.36.0/25",
 				"20.125.66.80/28",
@@ -28,6 +29,7 @@
 		{
 			"bot": "OAI-SearchBot",
 			"url": "https://openai.com/searchbot.json",
+			"crawler": true,
 			"ipv4": [
 				"4.227.36.0/25",
 				"13.66.216.176/28",
@@ -74,6 +76,7 @@
 		{
 			"bot": "ChatGPT-User",
 			"url": "https://openai.com/chatgpt-user.json",
+			"crawler": false,
 			"ipv4": [
 				"4.151.71.176/28",
 				"4.151.119.48/28",
@@ -448,6 +451,7 @@
 		{
 			"bot": "ClaudeBot",
 			"url": "https://claude.com/crawling/bots.json",
+			"crawler": true,
 			"ipv4": [
 				"34.152.124.140/32",
 				"34.153.21.190/32",
@@ -469,6 +473,7 @@
 		{
 			"bot": "PerplexityBot",
 			"url": "https://www.perplexity.com/perplexitybot.json",
+			"crawler": true,
 			"ipv4": [
 				"3.41.218.160/32",
 				"3.41.218.161/32",
@@ -497,6 +502,7 @@
 		{
 			"bot": "Perplexity-User",
 			"url": "https://www.perplexity.com/perplexity-user.json",
+			"crawler": false,
 			"ipv4": [
 				"18.97.43.80/32",
 				"18.97.43.81/32",
@@ -514,6 +520,7 @@
 		{
 			"bot": "MistralAI-User",
 			"url": "https://mistral.ai/mistralai-user-ips.json",
+			"crawler": false,
 			"ipv4": [
 				"20.240.160.1/32",
 				"20.240.160.161/32",
@@ -525,6 +532,7 @@
 		{
 			"bot": "CCBot",
 			"url": "https://index.commoncrawl.org/ccbot.json",
+			"crawler": true,
 			"ipv4": [
 				"3.41.188.32/29",
 				"18.97.9.168/29",
@@ -538,6 +546,7 @@
 		{
 			"bot": "DuckAssistBot",
 			"url": "https://duckduckgo.com/duckassistbot.json",
+			"crawler": false,
 			"ipv4": [
 				"4.144.148.23/32",
 				"4.144.182.50/32",
@@ -1031,6 +1040,7 @@
 		{
 			"bot": "Applebot",
 			"url": "https://search.developer.apple.com/applebot.json",
+			"crawler": true,
 			"ipv4": [
 				"17.166.20.0/24",
 				"17.166.21.0/24",
@@ -1062,6 +1072,7 @@
 		{
 			"bot": "Claude API",
 			"url": "https://platform.claude.com/docs/en/api/ip-addresses.md",
+			"crawler": false,
 			"ipv4": [
 				"153.61.208.0/20",
 				"160.79.104.0/21"

@@ -10,48 +10,76 @@ export type DecideInput = {
 
 export type MatchRules = {
 	tokens: string[];
-	ipRanges: Array<{ ipv4: string[]; ipv6: string[] }>;
+	crawlerTokens: string[];
+	ipRanges: Array<{ ipv4: string[]; ipv6: string[]; crawler: boolean }>;
 };
+
+export type AgentKind = "crawler" | "actsForUser";
 
 const MAX_SCANNED_USER_AGENT = 1024;
 const PREFIX = 3;
 
+type TokenIndex = Map<string, string[]>;
+
 type CompiledRules = {
-	tokensByPrefix: Map<string, string[]>;
+	tokens: TokenIndex;
+	crawlerTokens: Set<string>;
 	agentRanges: BlockList;
+	crawlerRanges: BlockList;
 };
 
-function compile(rules: MatchRules): CompiledRules {
-	const tokensByPrefix = new Map<string, string[]>();
-	for (const token of rules.tokens) {
+function indexTokens(tokens: string[]): TokenIndex {
+	const index: TokenIndex = new Map();
+	for (const token of tokens) {
 		const key = token.slice(0, PREFIX);
-		const list = tokensByPrefix.get(key);
+		const list = index.get(key);
 		if (list) {
 			list.push(token);
 		} else {
-			tokensByPrefix.set(key, [token]);
+			index.set(key, [token]);
 		}
 	}
+	return index;
+}
 
+function compile(rules: MatchRules): CompiledRules {
 	const agentRanges = new BlockList();
-	const addRanges = (cidrs: string[], type: "ipv4" | "ipv6") => {
+	const crawlerRanges = new BlockList();
+	const addRanges = (
+		list: BlockList,
+		cidrs: string[],
+		type: "ipv4" | "ipv6",
+	) => {
 		for (const cidr of cidrs) {
 			const [address = "", prefix, extra] = cidr.split("/");
 			if (!prefix || extra !== undefined) {
 				throw new Error(`malformed range ${cidr}`);
 			}
-			agentRanges.addSubnet(address, Number(prefix), type);
+			list.addSubnet(address, Number(prefix), type);
 		}
 	};
 	for (const source of rules.ipRanges) {
-		addRanges(source.ipv4, "ipv4");
-		addRanges(source.ipv6, "ipv6");
+		for (const list of source.crawler
+			? [agentRanges, crawlerRanges]
+			: [agentRanges]) {
+			addRanges(list, source.ipv4, "ipv4");
+			addRanges(list, source.ipv6, "ipv6");
+		}
 	}
 
-	return { tokensByPrefix, agentRanges };
+	return {
+		tokens: indexTokens(rules.tokens),
+		crawlerTokens: new Set(rules.crawlerTokens),
+		agentRanges,
+		crawlerRanges,
+	};
 }
 
-const bundled = compile({ tokens: agents.tokens, ipRanges: ranges.sources });
+const bundled = compile({
+	tokens: agents.tokens,
+	crawlerTokens: agents.crawlerTokens,
+	ipRanges: ranges.sources,
+});
 let remote: CompiledRules | null = null;
 
 /** Sets the remote match rules. Throws, and keeps the current ones, when a range is malformed. */
@@ -62,36 +90,81 @@ export function applyRules(rules: MatchRules): void {
 const pick = (useBundled: boolean): CompiledRules =>
 	useBundled ? bundled : (remote ?? bundled);
 
-export const isAgentIp = (ip: string, useBundled = false): boolean =>
-	pick(useBundled).agentRanges.check(ip, ip.includes(":") ? "ipv6" : "ipv4");
+const ipType = (ip: string): "ipv4" | "ipv6" =>
+	ip.includes(":") ? "ipv6" : "ipv4";
 
-export function hasAgentToken(userAgent: string, useBundled = false): boolean {
-	const { tokensByPrefix } = pick(useBundled);
+export const isAgentIp = (ip: string, useBundled = false): boolean =>
+	pick(useBundled).agentRanges.check(ip, ipType(ip));
+
+export const isCrawlerIp = (ip: string, useBundled = false): boolean =>
+	pick(useBundled).crawlerRanges.check(ip, ipType(ip));
+
+function scanTokens(
+	rules: CompiledRules,
+	userAgent: string,
+	longest: boolean,
+): string | null {
 	const text = userAgent.slice(0, MAX_SCANNED_USER_AGENT).toLowerCase();
+	let found: string | null = null;
 	for (let i = 0; i + PREFIX <= text.length; i++) {
-		const candidates = tokensByPrefix.get(text.slice(i, i + PREFIX));
+		const candidates = rules.tokens.get(text.slice(i, i + PREFIX));
 		if (candidates) {
 			for (const token of candidates) {
-				if (text.startsWith(token, i)) {
-					return true;
+				if (
+					text.startsWith(token, i) &&
+					(found === null ||
+						token.length > found.length ||
+						(token.length === found.length && rules.crawlerTokens.has(token)))
+				) {
+					if (!longest) {
+						return token;
+					}
+					found = token;
 				}
 			}
 		}
 	}
-	return false;
+	return found;
 }
 
-export function decide({
+export const hasAgentToken = (userAgent: string, useBundled = false): boolean =>
+	scanTokens(pick(useBundled), userAgent, false) !== null;
+
+/** True when the longest token in the user agent is a crawler token, so `Diffbot-User` is not the crawler `Diffbot`. A crawler token wins a tie. */
+export function hasCrawlerToken(
+	userAgent: string,
+	useBundled = false,
+): boolean {
+	const rules = pick(useBundled);
+	const token = scanTokens(rules, userAgent, true);
+	return token !== null && rules.crawlerTokens.has(token);
+}
+
+/** `"crawler"` for an AI agent that indexes pages or collects training data, `"actsForUser"` for any other AI agent, and null for a request that does not come from an AI agent. The longest token in the user agent decides, and a crawler token wins a tie. With no token, a crawler IP range decides. */
+export function detectAgent({
 	headers,
 	ip,
 	useBundled = false,
-}: DecideInput): boolean {
+}: DecideInput): AgentKind | null {
 	const userAgent = headers["user-agent"];
-	return (
+	const agent =
 		(userAgent !== undefined && hasAgentToken(userAgent, useBundled)) ||
 		headers["signature-agent"] !== undefined ||
 		headers.dpop !== undefined ||
 		headers.authorization?.toLowerCase() === "dpop" ||
-		(ip !== null && isAgentIp(ip, useBundled))
-	);
+		(ip !== null && isAgentIp(ip, useBundled));
+	if (!agent) {
+		return null;
+	}
+	const rules = pick(useBundled);
+	const token =
+		userAgent === undefined ? null : scanTokens(rules, userAgent, true);
+	const crawler =
+		token === null
+			? ip !== null && isCrawlerIp(ip, useBundled)
+			: rules.crawlerTokens.has(token);
+	return crawler ? "crawler" : "actsForUser";
 }
+
+export const decide = (input: DecideInput): boolean =>
+	detectAgent(input) !== null;

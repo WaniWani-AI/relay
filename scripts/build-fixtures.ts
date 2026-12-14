@@ -685,13 +685,16 @@ function siteRulesCases() {
 		],
 		["pages url missing", { ...VALID_SITE_RULES, pagesUrl: undefined }],
 		[
-			"tokens cleaned",
+			"user agent tokens are ignored",
 			{
 				...VALID_SITE_RULES,
 				userAgentTokens: [" ChatGPT-User ", "", "  ", "CLAUDE"],
 			},
 		],
-		["tokens not strings", { ...VALID_SITE_RULES, userAgentTokens: ["a", 1] }],
+		[
+			"user agent tokens that are not strings are ignored",
+			{ ...VALID_SITE_RULES, userAgentTokens: ["a", 1] },
+		],
 		["sites missing", { ...VALID_SITE_RULES, sites: undefined }],
 		["sites empty", { ...VALID_SITE_RULES, sites: [] }],
 		[
@@ -845,6 +848,13 @@ const markdown = (
 const CHATGPT =
 	"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot";
 const BROWSER = BROWSERS[0] ?? "";
+const firstIpOf = (bot: string): string =>
+	ipv4Edges(
+		ranges.sources.find((source) => source.bot === bot)?.ipv4[0] ??
+			"0.0.0.0/32",
+	)[0] ?? "";
+const CLAUDEBOT =
+	"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)";
 
 const get = (
 	url: string,
@@ -990,8 +1000,83 @@ function serveScenarios(): ServeCase[] {
 			request: get(
 				`${host}/pricing`,
 				{ "user-agent": BROWSER },
-				{ ip: ipv4Edges(ranges.sources[0]?.ipv4[0] ?? "0.0.0.0/32")[0] ?? "" },
+				{ ip: firstIpOf("ChatGPT-User") },
 			),
+			siteRules: rulesAnswer(),
+			pageService: markdown(),
+		},
+		{
+			name: "crawler by ip only",
+			request: get(
+				`${host}/pricing`,
+				{ "user-agent": BROWSER },
+				{ ip: firstIpOf("GPTBot") },
+			),
+			siteRules: rulesAnswer(),
+			pageService: markdown(),
+		},
+		{
+			name: "crawler asks for html",
+			request: get(`${host}/pricing`, {
+				"user-agent": CLAUDEBOT,
+				accept: "text/html,*/*;q=0.8",
+			}),
+			siteRules: rulesAnswer(),
+			pageService: markdown(),
+		},
+		{
+			name: "crawler prefers markdown",
+			request: get(`${host}/pricing`, {
+				"user-agent": CLAUDEBOT,
+				accept: "text/markdown, text/html;q=0.5",
+			}),
+			siteRules: rulesAnswer(),
+			pageService: markdown(),
+		},
+		{
+			name: "agent token that holds a crawler token",
+			request: get(`${host}/pricing`, {
+				"user-agent": "Mozilla/5.0 (compatible; Diffbot-User/1.0)",
+				accept: "text/html,*/*;q=0.8",
+			}),
+			siteRules: rulesAnswer(),
+			pageService: markdown(),
+		},
+		{
+			name: "only the crawler part of an agent token is in the first 1024 units",
+			request: get(`${host}/pricing`, {
+				"user-agent": `${"a".repeat(1013)}Diffbot-User/1.0`,
+				accept: "text/html,*/*;q=0.8",
+			}),
+			siteRules: rulesAnswer(),
+			pageService: markdown(),
+		},
+		{
+			name: "agent token decides over a crawler ip range",
+			request: get(
+				`${host}/pricing`,
+				{ "user-agent": "Mozilla/5.0 (compatible; Claude-User/1.0)" },
+				{ ip: firstIpOf("GPTBot") },
+			),
+			siteRules: rulesAnswer(),
+			pageService: markdown(),
+		},
+		{
+			name: "crawler token decides over an agent ip range",
+			request: get(
+				`${host}/pricing`,
+				{ "user-agent": CLAUDEBOT, accept: "text/html,*/*;q=0.8" },
+				{ ip: firstIpOf("ChatGPT-User") },
+			),
+			siteRules: rulesAnswer(),
+			pageService: markdown(),
+		},
+		{
+			name: "crawler signs its request",
+			request: get(`${host}/pricing`, {
+				"user-agent": CLAUDEBOT,
+				"signature-agent": '"https://claude.ai"',
+			}),
 			siteRules: rulesAnswer(),
 			pageService: markdown(),
 		},
