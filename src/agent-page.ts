@@ -4,7 +4,6 @@ import { RELAY_VERSION } from "./version";
 export type SiteRules = {
 	version: 1;
 	pagesUrl: string;
-	userAgentTokens: string[];
 	deadlines: { headersMs: number; bodyMs: number; askMs: number };
 	maxBodyBytes: number;
 	sites: Array<{
@@ -34,10 +33,9 @@ export function parseSiteRules(body: unknown): SiteRules | null {
 	if (!isObject(body) || body.version !== 1) {
 		return null;
 	}
-	const { pagesUrl, userAgentTokens, deadlines, maxBodyBytes, sites } = body;
+	const { pagesUrl, deadlines, maxBodyBytes, sites } = body;
 	if (
 		typeof pagesUrl !== "string" ||
-		!isStringArray(userAgentTokens) ||
 		!isObject(deadlines) ||
 		!isPositive(deadlines.headersMs) ||
 		!isPositive(deadlines.bodyMs) ||
@@ -73,7 +71,6 @@ export function parseSiteRules(body: unknown): SiteRules | null {
 	return {
 		version: 1,
 		pagesUrl: pagesUrl.replace(/\/+$/, ""),
-		userAgentTokens: cleanTokens(userAgentTokens),
 		deadlines: {
 			headersMs: deadlines.headersMs,
 			bodyMs: deadlines.bodyMs,

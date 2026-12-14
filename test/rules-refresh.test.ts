@@ -40,6 +40,7 @@ type RangeEntry = {
 	bot?: unknown;
 	ipv4?: unknown;
 	ipv6?: unknown;
+	crawler?: unknown;
 };
 
 function rulesFile(overrides: Record<string, unknown> = {}) {
@@ -48,6 +49,7 @@ function rulesFile(overrides: Record<string, unknown> = {}) {
 		hash: "abc123",
 		generatedAt: "2026-10-30T00:00:00.000Z",
 		tokens: [CANARY],
+		crawlerTokens: [],
 		bots: [],
 		ipRanges: [
 			{
@@ -55,6 +57,7 @@ function rulesFile(overrides: Record<string, unknown> = {}) {
 				bot: "TestBot",
 				ipv4: ["192.0.2.0/24"],
 				ipv6: ["2001:db8::/32"],
+				crawler: false,
 			},
 		],
 		...overrides,
@@ -64,7 +67,14 @@ function rulesFile(overrides: Record<string, unknown> = {}) {
 const withRange = (range: RangeEntry) =>
 	rulesFile({
 		ipRanges: [
-			{ source: "test", bot: "TestBot", ipv4: [], ipv6: [], ...range },
+			{
+				source: "test",
+				bot: "TestBot",
+				ipv4: [],
+				ipv6: [],
+				crawler: false,
+				...range,
+			},
 		],
 	});
 
@@ -525,6 +535,50 @@ describe("rules refresh: failures keep the current rules", () => {
 		["ipv4 as a string", json(withRange({ ipv4: "192.0.2.0/24" }))],
 		["ipv6 as a string", json(withRange({ ipv6: "2001:db8::/32" }))],
 		["a number among ipv4", json(withRange({ ipv4: ["192.0.2.0/24", 7] }))],
+		[
+			"missing crawlerTokens",
+			json({ ...rulesFile(), crawlerTokens: undefined }),
+		],
+		["crawlerTokens as null", json(rulesFile({ crawlerTokens: null }))],
+		["crawlerTokens as a string", json(rulesFile({ crawlerTokens: CANARY }))],
+		[
+			"crawlerTokens as an object",
+			json(rulesFile({ crawlerTokens: { 0: CANARY } })),
+		],
+		[
+			"a number among crawlerTokens",
+			json(rulesFile({ crawlerTokens: [CANARY, 12345] })),
+		],
+		[
+			"a null among crawlerTokens",
+			json(rulesFile({ crawlerTokens: [CANARY, null] })),
+		],
+		[
+			"a range without crawler",
+			json(withRange({ ipv4: ["192.0.2.0/24"], crawler: undefined })),
+		],
+		["crawler as null", json(withRange({ crawler: null }))],
+		['crawler as "true"', json(withRange({ crawler: "true" }))],
+		['crawler as "false"', json(withRange({ crawler: "false" }))],
+		["crawler as 1", json(withRange({ crawler: 1 }))],
+		["crawler as 0", json(withRange({ crawler: 0 }))],
+		[
+			"a second range without crawler",
+			json(
+				rulesFile({
+					ipRanges: [
+						{
+							source: "a",
+							bot: "A",
+							ipv4: ["192.0.2.0/24"],
+							ipv6: [],
+							crawler: true,
+						},
+						{ source: "b", bot: "B", ipv4: ["198.18.0.0/16"], ipv6: [] },
+					],
+				}),
+			),
+		],
 	])("keeps the bundled rules for %s", async (_name, handler) => {
 		const { check } = await load(handler);
 		expect(check(canaryRequest())).toBe(false);
@@ -646,7 +700,16 @@ describe("rules refresh: CIDR checks", () => {
 		const { check } = await load(
 			json(
 				rulesFile({
-					ipRanges: [{ source: "t", bot: "T", ipv4: [], ipv6: [], ...range }],
+					ipRanges: [
+						{
+							source: "t",
+							bot: "T",
+							ipv4: [],
+							ipv6: [],
+							crawler: false,
+							...range,
+						},
+					],
 				}),
 			),
 		);
@@ -695,12 +758,14 @@ describe("rules refresh: CIDR checks", () => {
 					bot: "A",
 					ipv4: Array<string>(20_000).fill("192.0.2.0/24"),
 					ipv6: Array<string>(10_000).fill("2001:db8::/32"),
+					crawler: false,
 				},
 				{
 					source: "b",
 					bot: "B",
 					ipv4: Array<string>(19_999).fill("198.18.0.0/16"),
 					ipv6: ["2a0f:1::/32"],
+					crawler: true,
 				},
 			],
 		});
@@ -718,12 +783,14 @@ describe("rules refresh: CIDR checks", () => {
 					bot: "A",
 					ipv4: Array<string>(20_000).fill("192.0.2.0/24"),
 					ipv6: Array<string>(10_000).fill("2001:db8::/32"),
+					crawler: false,
 				},
 				{
 					source: "b",
 					bot: "B",
 					ipv4: Array<string>(20_000).fill("198.18.0.0/16"),
 					ipv6: ["2a0f:1::/32"],
+					crawler: true,
 				},
 			],
 		});
@@ -926,7 +993,13 @@ describe("rules refresh: windows", () => {
 				rulesFile({
 					tokens: [SECOND],
 					ipRanges: [
-						{ source: "t", bot: "T", ipv4: ["203.0.113.0/24"], ipv6: [] },
+						{
+							source: "t",
+							bot: "T",
+							ipv4: ["203.0.113.0/24"],
+							ipv6: [],
+							crawler: false,
+						},
 					],
 				}),
 			),

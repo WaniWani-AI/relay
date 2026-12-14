@@ -23,7 +23,7 @@ The ingest token goes in URLs. The org key never leaves the server. If the key i
 
 | Call | Request | Answer |
 | --- | --- | --- |
-| Agent rules | `GET {api}/api/v2/agent-traffic/rules` | `{ "data": { "version": 1, "tokens": [...], "ipRanges": [{ "ipv4": [...], "ipv6": [...] }] } }` |
+| Agent rules | `GET {api}/api/v2/agent-traffic/rules` | `{ "data": { "version": 1, "tokens": [...], "crawlerTokens": [...], "ipRanges": [{ "ipv4": [...], "ipv6": [...], "crawler": false }] } }` |
 | Site rules | `GET {api}/api/v2/agent-traffic/serve/{ingestToken}/rules` | `{ "data": <site rules> }`. Cases: `fixtures/site-rules.json`. |
 | Ingest | `POST {api}/api/v2/agent-traffic/ingest/middleware/{ingestToken}` with `content-type: application/json` and body `{ "requests": [<record>] }` | 2xx |
 | Agent page | `GET` or `QUERY {pagesUrl}/{hostname}{path}?{query}` | 200 with the page, or 429 for `/.well-known/search` |
@@ -31,9 +31,9 @@ The ingest token goes in URLs. The org key never leaves the server. If the key i
 ### Agent rules
 
 - Refresh each 12 hours. After a failed fetch, try again after 5 minutes.
-- If `data.version` is not 1, or a field has the wrong type, keep the current rules.
+- If `data.version` is not 1, or a field is missing or has the wrong type, keep the current rules.
 - If a CIDR is not valid, keep the current rules.
-- Lowercase each token.
+- Lowercase each token and each crawler token. Each crawler token is also in `tokens`. A crawler token that is not in `tokens` has no effect.
 - Until the first fetch succeeds, use the rules in `src/logic/*.generated.json`. A port embeds the same two files.
 
 ### Site rules
@@ -56,6 +56,8 @@ A request is from an agent when one of these is true. Cases: `fixtures/decide.js
 3. The request has a `dpop` header.
 4. The `authorization` header, reduced to its scheme name (see below), is `DPoP`.
 5. The client IP is in an AI IP range. An IPv4-mapped IPv6 address also matches the IPv4 ranges. An address that is not valid does not match.
+
+An agent is a crawler or acts for a user. A crawler indexes pages or collects training data. When rule 1 finds tokens, the longest token decides: the agent is a crawler when that token is in `crawlerTokens`. When two tokens have the same length and one of them is a crawler token, the agent is a crawler. For example, `Diffbot-User` contains the crawler token `diffbot`, but the longer token `diffbot-user` acts for a user. When rule 1 finds no token, the agent is a crawler when the client IP is in a range with `crawler: true`. Cases: `fixtures/serve.json`.
 
 ## Headers
 
@@ -130,7 +132,7 @@ Cases: `fixtures/serve.json`, `fixtures/accept.json` and `fixtures/paths.json`.
 3. If the lowercase `user-agent` contains a blocked token of the site, answer 403. This applies also to a request with `x-waniwani-render`.
 4. A request with `x-waniwani-render` comes from the Waniwani page renderer. Give it to the site.
 5. The site must have agent pages on, and the path must agree with a pattern. Remove trailing slashes from the path first, except for the root. `/products/*` agrees with `/products` and all paths below it. `*` and `/*` agree with all paths.
-6. On `/.well-known/search`, the format is always Markdown. On other paths, a user agent that contains a token from `userAgentTokens` gets the format that it asks for: Markdown when `accept` names `text/markdown` with a q above 0, else HTML. Another client gets Markdown only when it prefers Markdown. That is, `text/markdown` has a q above 0 and not lower than the most specific range that covers `text/html`. Parse q like JavaScript `Number()`. A value that is not finite counts as 0.
+6. On `/.well-known/search`, the format is always Markdown. On other paths, an agent that acts for a user (see Detection) gets the format that it asks for: Markdown when `accept` names `text/markdown` with a q above 0, else HTML. A crawler, or a client that is not an agent, gets Markdown only when it prefers Markdown. That is, `text/markdown` has a q above 0 and not lower than the most specific range that covers `text/html`. Parse q like JavaScript `Number()`. A value that is not finite counts as 0.
 7. For `QUERY` on `/.well-known/search`, read the body within `bodyMs`. If it is empty, longer than 16,384 bytes, or slower than `bodyMs`, give the request to the site. The site must still be able to read the body. CloudFront answers `QUERY` with 403 before Lambda@Edge runs, also when the behavior allows all methods, so on CloudFront an agent searches with `GET ?q=`.
 8. Fetch the page. Send `accept: text/markdown` or `accept: text/html`, `x-waniwani-relay: <version>`, and `x-waniwani-agent: <user agent>` when the user agent is not empty. For `QUERY`, send it as a `QUERY` with the same body and the `content-type` of the client, or `text/plain` when the client sent none. A `HEAD` is fetched as a `GET`. The root path has no slash after the hostname.
 9. Wait `headersMs` for the headers (`askMs` for `/.well-known/search`, default 3000), then `bodyMs` for the body. The body must not be longer than `maxBodyBytes`.

@@ -11,10 +11,9 @@ namespace Waniwani.Relay
     {
         public const double DefaultAskMs = 3000;
 
-        public SiteRules(string pagesUrl, IReadOnlyList<string> userAgentTokens, double headersMs, double bodyMs, double askMs, double maxBodyBytes, IReadOnlyList<Site> sites)
+        public SiteRules(string pagesUrl, double headersMs, double bodyMs, double askMs, double maxBodyBytes, IReadOnlyList<Site> sites)
         {
             PagesUrl = pagesUrl;
-            UserAgentTokens = userAgentTokens;
             HeadersMs = headersMs;
             BodyMs = bodyMs;
             AskMs = askMs;
@@ -23,7 +22,6 @@ namespace Waniwani.Relay
         }
 
         public string PagesUrl { get; }
-        public IReadOnlyList<string> UserAgentTokens { get; }
         public double HeadersMs { get; }
         public double BodyMs { get; }
         public double AskMs { get; }
@@ -60,10 +58,6 @@ namespace Waniwani.Relay
             }
             var pagesUrl = body.Get("pagesUrl");
             if (pagesUrl == null || pagesUrl.Kind != JsonKind.String)
-            {
-                return null;
-            }
-            if (!Json.TryStringArray(body, "userAgentTokens", out var tokens))
             {
                 return null;
             }
@@ -116,18 +110,14 @@ namespace Waniwani.Relay
                 parsedSites.Add(new Site(Text.ToLowerJs(hostname.String), CleanTokens(blocked), enabled.Kind == JsonKind.True, paths));
             }
             var askMs = Json.TryPositive(deadlines, "askMs", out var ask) ? ask : DefaultAskMs;
-            return new SiteRules(pagesUrl.String.TrimEnd('/'), CleanTokens(tokens), headersMs, bodyMs, askMs, maxBodyBytes, parsedSites);
+            return new SiteRules(pagesUrl.String.TrimEnd('/'), headersMs, bodyMs, askMs, maxBodyBytes, parsedSites);
         }
 
         public string ToJson()
         {
             var writer = new JsonWriter();
-            writer.StartObject().Number("version", 1).String("pagesUrl", PagesUrl).StartArray("userAgentTokens");
-            foreach (var token in UserAgentTokens)
-            {
-                writer.String(null, token);
-            }
-            writer.EndArray().StartObject("deadlines").Number("headersMs", HeadersMs).Number("bodyMs", BodyMs).Number("askMs", AskMs).EndObject();
+            writer.StartObject().Number("version", 1).String("pagesUrl", PagesUrl);
+            writer.StartObject("deadlines").Number("headersMs", HeadersMs).Number("bodyMs", BodyMs).Number("askMs", AskMs).EndObject();
             writer.Number("maxBodyBytes", MaxBodyBytes).StartArray("sites");
             foreach (var site in Sites)
             {

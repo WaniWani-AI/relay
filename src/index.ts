@@ -14,7 +14,13 @@ import {
 import { readCappedHeaders } from "./headers";
 import { type PostPolicy, postEvent } from "./ingest";
 import { readKey } from "./key";
-import { aiAssistantReferer, aiAssistantUtmSource, decide } from "./logic";
+import {
+	aiAssistantReferer,
+	aiAssistantUtmSource,
+	type DecideInput,
+	decide,
+	isCrawler,
+} from "./logic";
 import { deriveMatchKey } from "./match-key";
 import type { Platform } from "./platform";
 import { refreshRules } from "./refresh";
@@ -101,16 +107,17 @@ export function isAgent(
 	options: IsAgentOptions = {},
 ): boolean {
 	startRulesRefresh(options);
-	return matchesAgent(request, options.rules === "bundled");
+	return check(request, options.rules === "bundled", decide);
 }
 
-function matchesAgent(
+function check(
 	request: Request | CloudFrontRequest,
-	useBundled = false,
+	useBundled: boolean,
+	test: (input: DecideInput) => boolean,
 ): boolean {
 	try {
 		const { headers, ip } = toRelayRequest(request);
-		return decide({ headers: readCappedHeaders(headers), ip, useBundled });
+		return test({ headers: readCappedHeaders(headers), ip, useBundled });
 	} catch {
 		return false;
 	}
@@ -287,6 +294,7 @@ type PageRequest = {
 	contentType: string | null;
 	rendering: boolean;
 	agent: boolean;
+	crawler: boolean;
 	readBody: (rules: SiteRules) => Promise<Uint8Array<ArrayBuffer> | null>;
 };
 
@@ -353,7 +361,8 @@ async function serveFetch(
 			accept: request.headers.get("accept") ?? "",
 			contentType: request.headers.get("content-type"),
 			rendering: request.headers.has("x-waniwani-render"),
-			agent: matchesAgent(request),
+			agent: check(request, false, decide),
+			crawler: check(request, false, isCrawler),
 			readBody: (rules) =>
 				readRequestBody(
 					request,
@@ -552,7 +561,7 @@ async function answerAgentPage(
 	}
 	const format = search
 		? "markdown"
-		: servedFormat(rules, userAgent, request.accept);
+		: servedFormat(request.agent && !request.crawler, request.accept);
 	if (!format) {
 		return null;
 	}
@@ -574,13 +583,9 @@ async function answerAgentPage(
 	);
 }
 
-/** An agent that acts for a user gets the page in the format it asks for. Any other client gets the Markdown page only when it prefers Markdown. */
-function servedFormat(
-	rules: SiteRules,
-	userAgent: string,
-	accept: string,
-): PageFormat | null {
-	if (rules.userAgentTokens.some((token) => userAgent.includes(token))) {
+/** An AI agent that acts for a user gets the page in the format it asks for. A crawler, or a client that is not an AI agent, gets the Markdown page only when it prefers Markdown. */
+function servedFormat(actsForUser: boolean, accept: string): PageFormat | null {
+	if (actsForUser) {
 		return pageFormat(accept);
 	}
 	return prefersMarkdown(accept) ? "markdown" : null;
@@ -712,10 +717,12 @@ export async function handleViewerRequest(
 		const path = normalizePath(request.uri);
 		const accept = cloudFrontHeaderList(request, "accept") ?? "";
 		const search = path === SEARCH_PATH;
-		if (
-			!(isPageMethod(method) || isSearchQuery(method, path)) ||
-			!(search || prefersMarkdown(accept) || isAgent(request, options))
-		) {
+		if (!(isPageMethod(method) || isSearchQuery(method, path))) {
+			return null;
+		}
+		const agent =
+			!search && !prefersMarkdown(accept) && isAgent(request, options);
+		if (!(search || prefersMarkdown(accept) || agent)) {
 			return null;
 		}
 		const hostname = hostnameOf(cloudFrontHeader(request, "host") ?? undefined);
@@ -726,14 +733,16 @@ export async function handleViewerRequest(
 		if (!match) {
 			return null;
 		}
-		const { rules, site } = match;
+		const { site } = match;
 		const rawUserAgent = cloudFrontHeader(request, "user-agent") ?? "";
 		const userAgent = rawUserAgent.toLowerCase();
 		const blocked = blockedAnswer(site, userAgent, method);
 		if (blocked) {
 			return toCloudFrontResponse(blocked);
 		}
-		const format = search ? "markdown" : servedFormat(rules, userAgent, accept);
+		const format = search
+			? "markdown"
+			: servedFormat(agent && !check(request, false, isCrawler), accept);
 		if (
 			cloudFrontHeader(request, "x-waniwani-render") !== null ||
 			!site.agentPages.enabled ||

@@ -10,15 +10,38 @@ namespace Waniwani.Relay
         private const int Prefix = 3;
 
         private readonly Dictionary<long, string[]> _tokensByPrefix;
+        private readonly HashSet<string> _crawlerTokens;
         private readonly IpRangeSet _ranges;
+        private readonly IpRangeSet _crawlerRanges;
 
-        private AgentRules(Dictionary<long, string[]> tokensByPrefix, IpRangeSet ranges)
+        private AgentRules(Dictionary<long, string[]> tokensByPrefix, HashSet<string> crawlerTokens, IpRangeSet ranges, IpRangeSet crawlerRanges)
         {
             _tokensByPrefix = tokensByPrefix;
+            _crawlerTokens = crawlerTokens;
             _ranges = ranges;
+            _crawlerRanges = crawlerRanges;
         }
 
-        public static AgentRules Compile(IReadOnlyList<string> tokens, IReadOnlyList<RangeSource> ranges)
+        public static AgentRules Compile(IReadOnlyList<string> tokens, IReadOnlyList<string> crawlerTokens, IReadOnlyList<RangeSource> ranges)
+        {
+            var v4 = new List<string>();
+            var v6 = new List<string>();
+            var crawlerV4 = new List<string>();
+            var crawlerV6 = new List<string>();
+            foreach (var source in ranges)
+            {
+                v4.AddRange(source.V4);
+                v6.AddRange(source.V6);
+                if (source.Crawler)
+                {
+                    crawlerV4.AddRange(source.V4);
+                    crawlerV6.AddRange(source.V6);
+                }
+            }
+            return new AgentRules(IndexTokens(tokens), new HashSet<string>(crawlerTokens, StringComparer.Ordinal), IpRangeSet.Build(v4, v6), IpRangeSet.Build(crawlerV4, crawlerV6));
+        }
+
+        private static Dictionary<long, string[]> IndexTokens(IReadOnlyList<string> tokens)
         {
             var grouped = new Dictionary<long, List<string>>();
             foreach (var token in tokens)
@@ -40,31 +63,30 @@ namespace Waniwani.Relay
             {
                 byPrefix[pair.Key] = pair.Value.ToArray();
             }
-            var v4 = new List<string>();
-            var v6 = new List<string>();
-            foreach (var source in ranges)
-            {
-                v4.AddRange(source.V4);
-                v6.AddRange(source.V6);
-            }
-            return new AgentRules(byPrefix, IpRangeSet.Build(v4, v6));
+            return byPrefix;
         }
 
         public static AgentRules LoadBundled()
         {
+            var agents = ReadResource("Waniwani.Relay.agents.json");
             var tokens = new List<string>();
-            foreach (var token in ReadResource("Waniwani.Relay.agents.json").Get("tokens")?.Items ?? new List<JsonValue>())
+            foreach (var token in agents.Get("tokens")?.Items ?? new List<JsonValue>())
             {
                 tokens.Add(token.String);
+            }
+            var crawlerTokens = new List<string>();
+            foreach (var token in agents.Get("crawlerTokens")?.Items ?? new List<JsonValue>())
+            {
+                crawlerTokens.Add(token.String);
             }
             var ranges = new List<RangeSource>();
             foreach (var source in ReadResource("Waniwani.Relay.ip-ranges.json").Get("sources")?.Items ?? new List<JsonValue>())
             {
                 Json.TryStringArray(source, "ipv4", out var v4);
                 Json.TryStringArray(source, "ipv6", out var v6);
-                ranges.Add(new RangeSource(v4, v6));
+                ranges.Add(new RangeSource(v4, v6, source.Get("crawler")?.Kind == JsonKind.True));
             }
-            return Compile(tokens, ranges);
+            return Compile(tokens, crawlerTokens, ranges);
         }
 
         private static JsonValue ReadResource(string name)
@@ -84,25 +106,31 @@ namespace Waniwani.Relay
                 return null;
             }
             var ipRanges = data.Get("ipRanges");
-            if (!Json.TryStringArray(data, "tokens", out var tokens) || ipRanges == null || ipRanges.Kind != JsonKind.Array)
+            if (!Json.TryStringArray(data, "tokens", out var tokens) || !Json.TryStringArray(data, "crawlerTokens", out var crawlerTokens) || ipRanges == null || ipRanges.Kind != JsonKind.Array)
             {
                 return null;
             }
             var ranges = new List<RangeSource>();
             foreach (var range in ipRanges.Items)
             {
-                if (range.Kind != JsonKind.Object || !Json.TryStringArray(range, "ipv4", out var v4) || !Json.TryStringArray(range, "ipv6", out var v6))
+                var crawler = range.Kind == JsonKind.Object ? range.Get("crawler") : null;
+                if (range.Kind != JsonKind.Object || !Json.TryStringArray(range, "ipv4", out var v4) || !Json.TryStringArray(range, "ipv6", out var v6) || crawler == null || !crawler.IsBoolean)
                 {
                     return null;
                 }
-                ranges.Add(new RangeSource(v4, v6));
+                ranges.Add(new RangeSource(v4, v6, crawler.Kind == JsonKind.True));
             }
+            return Compile(Lowered(tokens), Lowered(crawlerTokens), ranges);
+        }
+
+        private static List<string> Lowered(IReadOnlyList<string> tokens)
+        {
             var lowered = new List<string>(tokens.Count);
             foreach (var token in tokens)
             {
                 lowered.Add(Text.ToLowerJs(token));
             }
-            return Compile(lowered, ranges);
+            return lowered;
         }
 
         private static long PrefixKey(string text, int index)
@@ -112,22 +140,32 @@ namespace Waniwani.Relay
 
         public bool HasAgentToken(string userAgent)
         {
+            return ScanTokens(userAgent, false) != null;
+        }
+
+        private string? ScanTokens(string userAgent, bool longest)
+        {
             var scanned = userAgent.Length > MaxScannedUserAgent ? userAgent.Substring(0, MaxScannedUserAgent) : userAgent;
             var text = Text.ToLowerJs(scanned);
+            string? found = null;
             for (var i = 0; i + Prefix <= text.Length; i++)
             {
                 if (_tokensByPrefix.TryGetValue(PrefixKey(text, i), out var candidates))
                 {
                     foreach (var token in candidates)
                     {
-                        if (i + token.Length <= text.Length && string.CompareOrdinal(text, i, token, 0, token.Length) == 0)
+                        if (i + token.Length <= text.Length && string.CompareOrdinal(text, i, token, 0, token.Length) == 0 && (found == null || token.Length > found.Length || (token.Length == found.Length && _crawlerTokens.Contains(token))))
                         {
-                            return true;
+                            if (!longest)
+                            {
+                                return token;
+                            }
+                            found = token;
                         }
                     }
                 }
             }
-            return false;
+            return found;
         }
 
         public bool IsAgentIp(string ip)
@@ -135,34 +173,40 @@ namespace Waniwani.Relay
             return _ranges.Contains(ip);
         }
 
+        public bool IsCrawlerIp(string ip)
+        {
+            return _crawlerRanges.Contains(ip);
+        }
+
         public bool Decide(IReadOnlyDictionary<string, string> cappedHeaders, string? ip)
         {
-            if (cappedHeaders.TryGetValue("user-agent", out var userAgent) && HasAgentToken(userAgent))
-            {
-                return true;
-            }
-            if (cappedHeaders.ContainsKey("signature-agent") || cappedHeaders.ContainsKey("dpop"))
-            {
-                return true;
-            }
-            if (cappedHeaders.TryGetValue("authorization", out var authorization) && string.Equals(Text.ToLowerJs(authorization), "dpop", StringComparison.Ordinal))
-            {
-                return true;
-            }
-            return ip != null && IsAgentIp(ip);
+            return (cappedHeaders.TryGetValue("user-agent", out var userAgent) && HasAgentToken(userAgent))
+                || cappedHeaders.ContainsKey("signature-agent")
+                || cappedHeaders.ContainsKey("dpop")
+                || (cappedHeaders.TryGetValue("authorization", out var authorization) && string.Equals(Text.ToLowerJs(authorization), "dpop", StringComparison.Ordinal))
+                || (ip != null && IsAgentIp(ip));
+        }
+
+        /// <summary>True for an AI agent that indexes pages or collects training data. The longest token in the user agent decides, so <c>Diffbot-User</c> is not the crawler <c>Diffbot</c>, and a crawler token wins a tie. With no token, a crawler IP range decides. A crawler is always an agent for <see cref="Decide"/>.</summary>
+        public bool IsCrawler(IReadOnlyDictionary<string, string> cappedHeaders, string? ip)
+        {
+            var token = cappedHeaders.TryGetValue("user-agent", out var userAgent) ? ScanTokens(userAgent, true) : null;
+            return token == null ? ip != null && IsCrawlerIp(ip) : _crawlerTokens.Contains(token);
         }
     }
 
     internal sealed class RangeSource
     {
-        public RangeSource(IReadOnlyList<string> v4, IReadOnlyList<string> v6)
+        public RangeSource(IReadOnlyList<string> v4, IReadOnlyList<string> v6, bool crawler)
         {
             V4 = v4;
             V6 = v6;
+            Crawler = crawler;
         }
 
         public IReadOnlyList<string> V4 { get; }
         public IReadOnlyList<string> V6 { get; }
+        public bool Crawler { get; }
     }
 
     internal static class Text

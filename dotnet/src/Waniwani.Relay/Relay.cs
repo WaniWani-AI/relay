@@ -257,11 +257,17 @@ namespace Waniwani.Relay
             return agent;
         }
 
-        private bool MatchesAgent(RelayRequest request)
+        private bool MatchesAgent(RelayRequest request) =>
+            Check(request, (rules, headers, ip) => rules.Decide(headers, ip));
+
+        private bool IsCrawler(RelayRequest request) =>
+            Check(request, (rules, headers, ip) => rules.IsCrawler(headers, ip));
+
+        private bool Check(RelayRequest request, Func<AgentRules, IReadOnlyDictionary<string, string>, string?, bool> test)
         {
             try
             {
-                return CurrentRules().Decide(CappedHeaders.Read(request.Headers), ClientIpOf(request));
+                return test(CurrentRules(), CappedHeaders.Read(request.Headers), ClientIpOf(request));
             }
             catch
             {
@@ -464,7 +470,8 @@ namespace Waniwani.Relay
             {
                 return null;
             }
-            if (!search && !(request.Agent ?? MatchesAgent(request)) && !Accept.PrefersMarkdown(accept))
+            var agent = !search && (request.Agent ?? MatchesAgent(request));
+            if (!search && !agent && !Accept.PrefersMarkdown(accept))
             {
                 return null;
             }
@@ -498,7 +505,7 @@ namespace Waniwani.Relay
             {
                 format = PageFormat.Markdown;
             }
-            else if (rules.UserAgentTokens.Any(token => userAgent.IndexOf(token, StringComparison.Ordinal) >= 0))
+            else if (agent && !IsCrawler(request))
             {
                 format = Accept.PageFormatOf(accept);
             }

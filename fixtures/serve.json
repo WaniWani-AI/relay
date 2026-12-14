@@ -692,7 +692,7 @@
 				"headers": {
 					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
 				},
-				"ip": "4.227.36.0"
+				"ip": "4.151.71.176"
 			},
 			"siteRules": {
 				"status": 200,
@@ -710,6 +710,327 @@
 			},
 			"apiUrl": "https://api.test",
 			"ingestToken": "case17",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/markdown; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "# Pricing"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/pricing",
+					"method": "GET",
+					"headers": {
+						"accept": "text/html",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.5"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "crawler by ip only",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/pricing",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+				},
+				"ip": "4.227.36.0"
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/\",\"/pricing\",\"/products/*\",\"/.well-known/search\",\"/openapi.json\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Pricing"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case18",
+			"expected": {
+				"answer": null,
+				"pageRequest": null
+			}
+		},
+		{
+			"name": "crawler asks for html",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/pricing",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/\",\"/pricing\",\"/products/*\",\"/.well-known/search\",\"/openapi.json\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Pricing"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case19",
+			"expected": {
+				"answer": null,
+				"pageRequest": null
+			}
+		},
+		{
+			"name": "crawler prefers markdown",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/pricing",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+					"accept": "text/markdown, text/html;q=0.5"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/\",\"/pricing\",\"/products/*\",\"/.well-known/search\",\"/openapi.json\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Pricing"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case20",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/markdown; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "# Pricing"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/pricing",
+					"method": "GET",
+					"headers": {
+						"accept": "text/markdown",
+						"x-waniwani-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+						"x-waniwani-relay": "0.7.5"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "agent token that holds a crawler token",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/pricing",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (compatible; Diffbot-User/1.0)",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/\",\"/pricing\",\"/products/*\",\"/.well-known/search\",\"/openapi.json\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Pricing"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case21",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/markdown; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "# Pricing"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/pricing",
+					"method": "GET",
+					"headers": {
+						"accept": "text/html",
+						"x-waniwani-agent": "Mozilla/5.0 (compatible; Diffbot-User/1.0)",
+						"x-waniwani-relay": "0.7.5"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "only the crawler part of an agent token is in the first 1024 units",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/pricing",
+				"headers": {
+					"user-agent": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaDiffbot-User/1.0",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/\",\"/pricing\",\"/products/*\",\"/.well-known/search\",\"/openapi.json\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Pricing"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case22",
+			"expected": {
+				"answer": null,
+				"pageRequest": null
+			}
+		},
+		{
+			"name": "agent token decides over a crawler ip range",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/pricing",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (compatible; Claude-User/1.0)"
+				},
+				"ip": "4.227.36.0"
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/\",\"/pricing\",\"/products/*\",\"/.well-known/search\",\"/openapi.json\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Pricing"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case23",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/markdown; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "# Pricing"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/pricing",
+					"method": "GET",
+					"headers": {
+						"accept": "text/html",
+						"x-waniwani-agent": "Mozilla/5.0 (compatible; Claude-User/1.0)",
+						"x-waniwani-relay": "0.7.5"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "crawler token decides over an agent ip range",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/pricing",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+					"accept": "text/html,*/*;q=0.8"
+				},
+				"ip": "4.151.71.176"
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/\",\"/pricing\",\"/products/*\",\"/.well-known/search\",\"/openapi.json\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Pricing"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case24",
+			"expected": {
+				"answer": null,
+				"pageRequest": null
+			}
+		},
+		{
+			"name": "crawler signs its request",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/pricing",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+					"signature-agent": "\"https://claude.ai\""
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/\",\"/pricing\",\"/products/*\",\"/.well-known/search\",\"/openapi.json\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/markdown; charset=utf-8"
+				},
+				"body": "# Pricing"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case25",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -740,10 +1061,28 @@
 				"body": "# Pricing"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case18",
+			"ingestToken": "case26",
 			"expected": {
-				"answer": null,
-				"pageRequest": null
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/markdown; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "# Pricing"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/pricing",
+					"method": "GET",
+					"headers": {
+						"accept": "text/html",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.5"
+					},
+					"body": null
+				}
 			}
 		},
 		{
@@ -770,7 +1109,7 @@
 				"body": "# Pricing"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case19",
+			"ingestToken": "case27",
 			"expected": {
 				"answer": {
 					"status": 403,
@@ -803,7 +1142,7 @@
 			},
 			"pageService": null,
 			"apiUrl": "https://api.test",
-			"ingestToken": "case20",
+			"ingestToken": "case28",
 			"expected": {
 				"answer": {
 					"status": 403,
@@ -836,7 +1175,7 @@
 			},
 			"pageService": null,
 			"apiUrl": "https://api.test",
-			"ingestToken": "case21",
+			"ingestToken": "case29",
 			"expected": {
 				"answer": {
 					"status": 403,
@@ -869,7 +1208,7 @@
 			},
 			"pageService": null,
 			"apiUrl": "https://api.test",
-			"ingestToken": "case22",
+			"ingestToken": "case30",
 			"expected": {
 				"answer": {
 					"status": 403,
@@ -908,7 +1247,7 @@
 				"body": "# Pricing"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case23",
+			"ingestToken": "case31",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -956,7 +1295,7 @@
 				"body": "# Pricing"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case24",
+			"ingestToken": "case32",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -1005,7 +1344,7 @@
 				"body": "# Pricing"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case25",
+			"ingestToken": "case33",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -1036,7 +1375,7 @@
 				"body": "# Pricing"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case26",
+			"ingestToken": "case34",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -1061,7 +1400,7 @@
 			},
 			"pageService": null,
 			"apiUrl": "https://api.test",
-			"ingestToken": "case27",
+			"ingestToken": "case35",
 			"expected": {
 				"answer": {
 					"status": 403,
@@ -1096,7 +1435,7 @@
 				"status": 404
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case28",
+			"ingestToken": "case36",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -1132,7 +1471,7 @@
 				"body": "boom"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case29",
+			"ingestToken": "case37",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -1170,7 +1509,7 @@
 				}
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case30",
+			"ingestToken": "case38",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -1209,7 +1548,7 @@
 				"body": "%PDF"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case31",
+			"ingestToken": "case39",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -1245,7 +1584,7 @@
 				"body": "# x"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case32",
+			"ingestToken": "case40",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -1284,7 +1623,7 @@
 				"body": "{}"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case33",
+			"ingestToken": "case41",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -1324,7 +1663,7 @@
 				"body": "{\"openapi\":\"3.1.0\"}"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case34",
+			"ingestToken": "case42",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -1372,7 +1711,7 @@
 				"body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case35",
+			"ingestToken": "case43",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -1411,7 +1750,7 @@
 				"body": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case36",
+			"ingestToken": "case44",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -1460,7 +1799,7 @@
 				"headerDelayMs": 300
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case37",
+			"ingestToken": "case45",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -1500,7 +1839,7 @@
 				"bodyDelayMs": 300
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case38",
+			"ingestToken": "case46",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -1533,7 +1872,7 @@
 			},
 			"pageService": null,
 			"apiUrl": "https://api.test",
-			"ingestToken": "case39",
+			"ingestToken": "case47",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -1568,7 +1907,7 @@
 				"body": "# Pricing"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case40",
+			"ingestToken": "case48",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -1595,7 +1934,7 @@
 				"body": "# Pricing"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case41",
+			"ingestToken": "case49",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -1626,7 +1965,7 @@
 				"body": "# Pricing"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case42",
+			"ingestToken": "case50",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -1658,7 +1997,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case43",
+			"ingestToken": "case51",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -1709,7 +2048,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case44",
+			"ingestToken": "case52",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -1760,7 +2099,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case45",
+			"ingestToken": "case53",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -1810,7 +2149,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case46",
+			"ingestToken": "case54",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -1860,7 +2199,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case47",
+			"ingestToken": "case55",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -1911,7 +2250,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case48",
+			"ingestToken": "case56",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -1959,7 +2298,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case49",
+			"ingestToken": "case57",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -2008,7 +2347,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case50",
+			"ingestToken": "case58",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -2058,7 +2397,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case51",
+			"ingestToken": "case59",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -2108,7 +2447,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case52",
+			"ingestToken": "case60",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -2139,7 +2478,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case53",
+			"ingestToken": "case61",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -2189,7 +2528,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case54",
+			"ingestToken": "case62",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -2221,7 +2560,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case55",
+			"ingestToken": "case63",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -2253,7 +2592,7 @@
 				"body": "# Too many searches"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case56",
+			"ingestToken": "case64",
 			"expected": {
 				"answer": {
 					"status": 429,
@@ -2303,7 +2642,7 @@
 				}
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case57",
+			"ingestToken": "case65",
 			"expected": {
 				"answer": {
 					"status": 429,
@@ -2350,7 +2689,7 @@
 				"body": "boom"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case58",
+			"ingestToken": "case66",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -2391,7 +2730,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case59",
+			"ingestToken": "case67",
 			"expected": {
 				"answer": {
 					"status": 403,
@@ -2432,7 +2771,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case60",
+			"ingestToken": "case68",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -2463,7 +2802,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case61",
+			"ingestToken": "case69",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -2495,7 +2834,7 @@
 				"body": "# Pricing"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case62",
+			"ingestToken": "case70",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -2526,7 +2865,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case63",
+			"ingestToken": "case71",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -2557,7 +2896,7 @@
 				"body": "# Search results"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case64",
+			"ingestToken": "case72",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -2588,7 +2927,7 @@
 				"body": "# Search results for: price"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case65",
+			"ingestToken": "case73",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -2636,7 +2975,7 @@
 				"body": "# Search results for: price"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case66",
+			"ingestToken": "case74",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -2685,7 +3024,7 @@
 				"body": "# Search results for: price"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case67",
+			"ingestToken": "case75",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -2733,7 +3072,7 @@
 				"body": "# Search results for: price"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case68",
+			"ingestToken": "case76",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -2781,7 +3120,7 @@
 				"body": "# Search results for: price"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case69",
+			"ingestToken": "case77",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -2813,7 +3152,7 @@
 				"headerDelayMs": 150
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case70",
+			"ingestToken": "case78",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -2864,7 +3203,7 @@
 				"headerDelayMs": 300
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case71",
+			"ingestToken": "case79",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -2905,7 +3244,7 @@
 				"headerDelayMs": 150
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case72",
+			"ingestToken": "case80",
 			"expected": {
 				"answer": {
 					"status": 200,
@@ -2954,7 +3293,7 @@
 				"headerDelayMs": 300
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case73",
+			"ingestToken": "case81",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -2994,7 +3333,7 @@
 				"body": "# Too many searches"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case74",
+			"ingestToken": "case82",
 			"expected": {
 				"answer": {
 					"status": 429,
@@ -3044,7 +3383,7 @@
 				"headerDelayMs": 150
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case75",
+			"ingestToken": "case83",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
@@ -3084,7 +3423,7 @@
 				"headerDelayMs": 150
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case76",
+			"ingestToken": "case84",
 			"expected": {
 				"answer": null,
 				"pageRequest": {
