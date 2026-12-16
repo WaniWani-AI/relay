@@ -35,10 +35,13 @@ namespace Waniwani.Relay
         private int _count;
         private int _completed;
 
-        public IngestQueue(HttpClient http, Action<string> warn)
+        private readonly Action<string> _debug;
+
+        public IngestQueue(HttpClient http, Action<string> warn, Action<string> debug)
         {
             _http = http;
             _warn = warn;
+            _debug = debug;
             _sender = Task.Run(SendLoopAsync);
         }
 
@@ -182,15 +185,18 @@ namespace Waniwani.Relay
                     using (var response = await _http.PostAsync(url, content, timeout.Token).ConfigureAwait(false))
                     {
                         var status = (int)response.StatusCode;
+                        _debug("send visits: status " + status);
                         return new Outcome(status >= 200 && status < 300, status == 429 || status >= 500, "status " + status);
                     }
                 }
                 catch (OperationCanceledException)
                 {
+                    _debug("send visits: no answer in " + Settings.RequestTimeoutMs + " ms");
                     return new Outcome(false, true, "timeout");
                 }
-                catch
+                catch (Exception error)
                 {
+                    _debug("send visits: failed, " + Relay.Describe(error));
                     return new Outcome(false, true, "network");
                 }
             }
