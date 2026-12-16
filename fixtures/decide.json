@@ -1,5 +1,5 @@
 {
-	"relayVersion": "0.7.6",
+	"relayVersion": "0.7.7",
 	"cases": [
 		{
 			"headers": {
@@ -1683,7 +1683,35 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; CortexWP-AI-cOnnectOR/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; CompatIBLE; wAllabaG; +HTtPS://wAllABAG.iT/1.0)"
+			},
+			"ip": null,
+			"expected": true
+		},
+		{
+			"headers": {
+				"user-agent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxcompatible; wallabag; +https://wallabag.it"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyycompatible; wallabag; +https://wallabag.it"
+			},
+			"ip": null,
+			"expected": true
+		},
+		{
+			"headers": {
+				"user-agent": "compatible; wallabag; +https://wallabag.i"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "Mozilla/5.0 (compatible; coRTexwP-AI-connecTor/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -1711,7 +1739,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; coTOyOGI/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; cOToyOGI/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -1739,7 +1767,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; cOtOyoGI//1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; CotOYoGI//1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -1795,7 +1823,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; craGcRAwler/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; crAgcrawlEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -1823,7 +1851,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; craWl4aI/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; CRAwl4Ai/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -1851,7 +1879,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; CraWLSPacE/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; CRawlSpACE/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -1879,7 +1907,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; CuRSOR/1.0.0/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; cuRSoR/1.0.0/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -1907,7 +1935,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; DatAenrichEr//1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; dataENriCher//1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -1935,7 +1963,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; DAtenBaNK crAwLER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; dATenBaNK cRawlER/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -1963,7 +1991,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; deEPsEekBot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; deePsEekBOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -1991,7 +2019,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; devin/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; dEvin/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2019,7 +2047,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; DIffBot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; DIfFBOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2047,7 +2075,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; difFBot-uSEr/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; dIffBoT-User/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2075,7 +2103,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; dOubaOBot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; doUbaoBoT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2103,7 +2131,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; dUcKasSIstBot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; dUCkASSISTBOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2131,7 +2159,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; eASySCAn/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; EAsyscaN/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2159,7 +2187,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; eChoBoT Bot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; EChobOT bOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2187,7 +2215,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; echOboxBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; EcHoBOxBot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2215,7 +2243,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; eNIvEI-USER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; ENiVEI-UsER/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2243,7 +2271,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; ErNIebot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; ErNIEbOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2271,7 +2299,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; eXABot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; exaBOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2299,7 +2327,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; eXAseARChBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; eXasEarchbot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2327,7 +2355,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; ExAusER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; EXauSEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2355,7 +2383,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; fACEBOoKBOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; fACebOOkboT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2383,7 +2411,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; FACtSet_sPYdeRboT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; fAcTsEt_SpydErbOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2411,7 +2439,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; firecraWLagENt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; FiRecRAWlaGeNT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2439,7 +2467,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; fIShbOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; fisHbOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2467,7 +2495,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; floCkWp/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; fLocKWP/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2495,7 +2523,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; FrIeNDlycRawLER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; FRieNDLYcrawlEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2523,7 +2551,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; gEisTHAus-pAGefeTcHEr/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; gEisthauS-PagEFEtChEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2551,7 +2579,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; GemINI-DeeP-REsearcH/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; GEMINI-DeEp-RESEaRcH/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2579,7 +2607,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; geMmetricBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; gEMMETRIcbot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2607,7 +2635,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; goOGLe-aDs-CREATIVeS-ASSIStAnT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; GOoglE-Ads-cREatives-AssistanT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2635,7 +2663,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; gOOGLE-Agent/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; GOogle-aGeNt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2663,7 +2691,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; GOoglE-CloUdVErtexbot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; GooGLE-cLOudverTExBOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2691,7 +2719,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; Google-fIREbase/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; google-fiRebasE/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2719,7 +2747,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; goOgLe-geMINi-CLi/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; GoOglE-GemiNI-clI/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2747,7 +2775,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; googLE-GEMininoteboOk/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; gOoGLe-gemiNinotEBook/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2775,7 +2803,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; gooGLe-leNS/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; gOoGlE-leNs/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2803,7 +2831,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; GoogLE-noTeBoOKlM/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; GOoGLE-nOTeBooKlm/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2831,7 +2859,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; googLeageNT-marInEr/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; GoogLeAgEnt-maRInEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2859,7 +2887,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; GoogLeAGeNT-UrLCoNteXt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; googLEaGenT-UrLcOnTExt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2887,7 +2915,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; gOoglEoThEr/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; GOOGLeoTHER/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2915,7 +2943,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; googLEoTher-iMAgE/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; gooGLEOtHer-imAGE/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2943,7 +2971,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; goOGLeOtHeR-viDEO/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; gOOGLEother-VIdEo/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2971,7 +2999,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; GPtbOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; gpTbOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -2999,7 +3027,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; GRokaGENT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; GrokAgeNT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3027,7 +3055,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; gRove/1.0 rSS FEed seRVIcE/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; grOVE/1.0 rss fEED SERvIcE/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3055,7 +3083,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; haiKu-sEarcHboT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; HAiKu-sEARChboT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3083,7 +3111,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; HarKBOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; HArkboT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3111,7 +3139,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; henkbot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; HENkbOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3139,7 +3167,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; HiFIBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; hIFiBOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3167,7 +3195,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; IAsKbOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; IasKbOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3195,7 +3223,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; IaSkspIDER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; IASkspIdEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3223,7 +3251,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; icc-CRawleR/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; icC-CRaWlEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3251,7 +3279,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; ICC-cRAwLEr//1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; ICC-CRawLeR//1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3279,7 +3307,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; ImAgeSiFtBOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; iMAgesIftBoT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3307,7 +3335,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; imaGeSpidER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; imAgeSpIDer/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3335,7 +3363,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; IMg2dAtASET/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; imG2dATASEt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3363,7 +3391,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; INstApApeR/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; INstaPApER/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3391,7 +3419,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; InstApaPeR/4.0/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; InSTaPAPer/4.0/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3419,7 +3447,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; iSsCYberrISkCRAWLeR/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; iSscybErRisKCRAWLEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3447,7 +3475,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; JackJIlLCArEErSBOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; JAcKJILLcaReersbOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3475,7 +3503,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; kaGI-fEtcheR/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; KagI-fetCHeR/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3503,7 +3531,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; kAngAROO BOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; kaNGAroO boT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3531,7 +3559,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; KArLACRAwlEr/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; KarLacRawLEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3559,7 +3587,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; keenAbLe-USer/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; KeENAbLe-USer/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3587,7 +3615,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; kEEnAblEBOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; kEeNABLEBOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3615,7 +3643,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; kErneL seArcHboT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; KeRNEL seARchboT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3643,7 +3671,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; KiMi-AGeNt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; kIMI-AGEnT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3671,7 +3699,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; KIMi-sEaRCHBOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; KIMi-sEaRCHBoT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3699,7 +3727,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; KIMi-USER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; kIMi-uSer/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3727,7 +3755,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; kiMIbot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; KiMibOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3755,7 +3783,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; kLaVIYoAIBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; KlavIYoAIbot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3783,7 +3811,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; KNOwn AgENT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; kNOWn AgenT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3811,7 +3839,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; KuNaTOcRaWleR/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; KUnaTocRAWlEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3839,7 +3867,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; lAioN-HuggINgFAce-pROCeSSor/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; LAION-hUGGiNgFaCE-prOCEsSOr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3867,7 +3895,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; lAIOndOwnLOAdEr/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; lAiONDoWnLoadeR/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3895,7 +3923,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; LIGHTPaNDA/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; liGhtPAnda/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3923,7 +3951,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; lInErBOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; LinErbot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3951,7 +3979,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; liNKUp-UseR/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; LinKuP-user/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -3979,7 +4007,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; lINKuPbOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; linkupBOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4007,7 +4035,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; magPie-crAWler/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; MAgPIe-cRAwLeR/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4035,7 +4063,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; MakE.com/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; mAKe.CoM/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4063,7 +4091,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; ManUs-user/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; mANuS-usER/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4091,7 +4119,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; mediaviNEbOT//1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; MeDIavINeBOt//1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4119,7 +4147,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; MEta-EXtErNaLAgeNt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; meta-EXTErnalAGeNT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4147,7 +4175,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; MeTA-ExteRNAlFEtcHEr/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; meta-externAlFeTcher/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4175,7 +4203,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; MEta-exteRNALfetcHEr//1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; MeTa-eXtERnaLfeTCHEr//1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4203,7 +4231,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; Meta-ExternaLtEsT/1.1/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; MEta-eXtErnAlTEst/1.1/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4231,7 +4259,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; MeTa-wEbINdeXer/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; mEta-WeBInDExeR/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4259,7 +4287,35 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; MISTrALAi-InDeX/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; mINIORAnGe-mcP-gaTeWAy//1.0)"
+			},
+			"ip": null,
+			"expected": true
+		},
+		{
+			"headers": {
+				"user-agent": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxminiorange-mcp-gateway/"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyminiorange-mcp-gateway/"
+			},
+			"ip": null,
+			"expected": true
+		},
+		{
+			"headers": {
+				"user-agent": "miniorange-mcp-gateway"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "Mozilla/5.0 (compatible; miStRaLAI-IndEX/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4287,7 +4343,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; miStRAlai-TraIninG/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; miStRAlAi-TraIniNG/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4315,7 +4371,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; mIStRAlaI-USER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; miStRaLaI-UsER/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4343,7 +4399,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; MOmEnTic/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; momENtic/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4371,7 +4427,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; MOziLlA-tAbsTaCk/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; MoZilLa-tABStACk/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4399,7 +4455,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; MUSe-peRSonAlAGeNt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; muSE-PErsOnAlagenT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4427,7 +4483,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; mYceNtrALaiScRaPeRBOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; myceNtRALaISCrapErBot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4455,7 +4511,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; NAgetBOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; NAGEtBoT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4483,7 +4539,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; naVa//1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; nAVA//1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4511,7 +4567,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; naVuBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; NAvUBoT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4539,7 +4595,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; NEtEStatE iMPriNt crawlEr/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; NeTEsTaTE iMPrINT cRAWleR/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4567,7 +4623,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; netEsTATe NE crAwLer/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; NEtEsTAte ne cRAwLer/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4595,7 +4651,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; NOTEbOoKlM/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; NOTeBOOKLm/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4623,7 +4679,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; NOVAAcT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; nOvaACt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4651,7 +4707,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; NoVElLUm/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; nOVeLLum/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4679,7 +4735,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; OaI-adSBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; OAi-aDSBot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4707,7 +4763,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; OAI-SEArcHBOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; oAi-SEaRChbOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4735,7 +4791,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; OmGIli/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; OmGiLi/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4763,7 +4819,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; OmgIlIBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; oMgIlIBoT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4791,7 +4847,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; paNGUbOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; pANGUbOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4819,7 +4875,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; PANscIenT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; panSCIENt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4847,7 +4903,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; PerPLeXIty-User/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; PerPLexITy-USeR/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4875,7 +4931,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; PERpleXiTYBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; PerplExItYBOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4903,7 +4959,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; PetALBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; petALBOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4931,7 +4987,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; pHinDbOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; PhINDbot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4959,7 +5015,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; POgGiO-CItAtionS/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; POgGiO-CitatIoNS/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -4987,7 +5043,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; POSEiDon ResEArCH cRAwler/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; pOseIDon ReseARCh crAWLEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5015,7 +5071,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; PrOmPSITcraWLER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; pROMPsItcRawler/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5043,7 +5099,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; pUbLOGic CRaWlER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; publogiC CRawleR/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5071,7 +5127,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; QatecHbOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; QATeCHboT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5099,7 +5155,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; qOdeRCli/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; qodeRCLI/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5127,7 +5183,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; QUaliFIEdBot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; QUAliFIeDbOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5155,7 +5211,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; QUERit-SEArChbOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; qUerit-seaRChbOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5183,7 +5239,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; queritbot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; qUErITbOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5211,7 +5267,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; quIlLBot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; qUilLbOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5239,7 +5295,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; qwENBOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; QWEnBot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5267,7 +5323,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; REflEctioNBOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; ReFlECTIONBOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5295,7 +5351,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; RETooL//1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; rEtOOL//1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5323,7 +5379,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; rYeBot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; RYEBOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5351,7 +5407,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; SbintUitiONsbOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; sBintUItiONSbOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5379,7 +5435,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; sCAvOBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; SCAVOBOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5407,7 +5463,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; SeLecTiKASCRaPer/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; SeLECTIKasCrAPER/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5435,7 +5491,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; SeLtZSITEMAPfeTcHER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; sElTzsIteMapFEtcheR/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5463,7 +5519,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; SEMANTicSchoLArbOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; semaNTICScHOLarBot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5491,7 +5547,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; SeMRUSHBOT-OCoB/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; semRuShboT-OCoB/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5519,7 +5575,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; SEMRUshBoT-SWa/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; semrUsHBOT-swa/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5547,7 +5603,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; SeMruShbOt-SWa//1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; SEmrushbOT-sWA//1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5575,7 +5631,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; shAp-usER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; SHAP-uSER/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5603,7 +5659,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; SHApBOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; shaPbOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5631,7 +5687,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; siDetradE IndeXER bOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; SIDETradE InDexeR boT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5659,7 +5715,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; simPlECLOSureBOt/1.0/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; siMPLEcloSuReboT/1.0/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5687,7 +5743,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; sITEsKItE/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; SIteskItE/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5715,7 +5771,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; SLOPsEARch/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; Slopsearch/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5743,7 +5799,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; sOfYA-USER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; SofYA-USER/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5771,7 +5827,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; tavILYbOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; TavilYBOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5799,7 +5855,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; teRRa CotTA/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; TeRra cotTa/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5827,7 +5883,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; TErraCoTta/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; teRRACottA/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5855,7 +5911,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; tHInKBOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; thINkbOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5883,7 +5939,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; tiktOkSPider/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; TIKtokSpideR/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5911,7 +5967,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; timpiBot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; TImPIbOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5939,7 +5995,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; TONGYIBOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; TONgyibot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5967,7 +6023,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; twiLIOKNoWledge/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; TWILIOknOWlEdGE/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -5995,7 +6051,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; tWinaGENT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; twInAgeNT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6023,7 +6079,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; v0bOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; V0BOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6051,7 +6107,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; vELenPuBLIcweBcrawLER/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; vElenPUBLIcwEBCrAWlEr/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6079,7 +6135,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; w4MwNPBXF3mfabxOKJRW/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; w4MwnPbXf3mfaBXoKjRW/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6107,7 +6163,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; WanIWaNiBOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; wANiWaniBOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6135,7 +6191,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; wArDboT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; WaRdBOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6163,7 +6219,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; WEBREDaXimaGEBOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; wEbreDaximAgeBot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6191,7 +6247,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; wrTNBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; wrTNbOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6219,7 +6275,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; YaNdeXAddItIonal/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; yAnDExaDdItIONAl/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6247,7 +6303,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; yANdExADdITiOnalBOT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; yAnDexADDiTionAlBoT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6275,7 +6331,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; YgS-SCRaPer-Bot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; YgS-SCRApEr-bOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6303,7 +6359,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; yiYanBot/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; YiyaNbOt/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6331,7 +6387,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; yoUBoT/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; YOuBOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6359,7 +6415,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; zaNiSTabOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; zaNIsTABOT/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6387,7 +6443,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "Mozilla/5.0 (compatible; ZiPCHAtbOt/1.0)"
+				"user-agent": "Mozilla/5.0 (compatible; zIPCHaTBot/1.0)"
 			},
 			"ip": null,
 			"expected": true
@@ -6469,273 +6525,252 @@
 		},
 		{
 			"headers": {
-				"user-agent": "V0bOselTaI2B"
+				"user-agent": "aiwEgEISimag"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "rETOClEd"
+				"user-agent": "IMAGGoOgSeMrdIff"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "youBgOoGQaTEDifF"
+				"user-agent": "COVEGOog"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "YOUbAI2BgOOg"
+				"user-agent": "CLaUFacegOoGbyTewarDAMaZ"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "EaSYAiwegEISiMAGWEBrSeMaShaP"
+				"user-agent": "InstKAgisIMpTIKTgOOgSItE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "POsecHATCoVEGoOGbixeAmZncRagchAT"
+				"user-agent": "DeePdIff"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "Selt"
+				"user-agent": "KUNaatLaw4MWCLAuQUiL"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "TIktgOOgSITEgOOgLInKKIMIsiDe"
+				"user-agent": "DAtEFLOcHIFiFacTJaCkmetAVELe"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "quErKeEN"
+				"user-agent": "qOdegoOGmeDiGOOgSoFymYCE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "mIstkEEN"
+				"user-agent": "eRNI/"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "cLaUBOTallEClAU"
+				"user-agent": "GOOGKIMIHarkIMAg-"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "GeMmpHInBrigaNDI"
+				"user-agent": "perPdiFFQODegOoGbUDdYANDsOfySElt"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "iNstpErpqoDEgoOg"
+				"user-agent": "SEMaEaSy"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "fAcTcoHE"
+				"user-agent": "semrtaVIKiMImeTaCotOKiMI"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "CLOUeRnI/oMGI"
+				"user-agent": "zaNichatCOHEFlocexAsCLOuCompFire"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "CRAwagEN"
+				"user-agent": "exabSLOpdeVi"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "siDeECho"
+				"user-agent": "TwInecHopAngbYtedOubaI2beXAu"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "SEMRinStPeRPdIFFLaIorYEbeNiV"
+				"user-agent": "aiwEechoOAI-INsTBoTW4mWGOOgmUsE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "4f.aaranmAke"
+				"user-agent": "inStcLoUperPomgiqwENomGIimAG"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "QUeRKagImEtaMEtAErnI"
+				"user-agent": "iSSCnava"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "FLOceXas"
+				"user-agent": "sELTqWenCuRSmeTa"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "omgiMOzILLaHarkDiffBIgSgoogALLe"
+				"user-agent": "knOWApifClouClAU"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "PuBLCLOuLinkQueRtwiN"
+				"user-agent": "AISt"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "kagIOmgIExasoMgiMoZillaNAGEAMzN"
+				"user-agent": "nAGE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "PubLEXAu"
+				"user-agent": "ChaTOmGI"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "allEweBrcLaUqueRinstclEDpeRP"
+				"user-agent": "iaSKGOOgAihIatLaaZUrCoHeQual"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "gPTCraggEisChaTISsCnaVa"
+				"user-agent": "knOWlaio"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "fIsHWEbrINStgoOg"
+				"user-agent": "BIgScragSite"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "INSTaIstKIMIBeDrgEMmAGeN"
+				"user-agent": "MUSEdOubBRee"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "aihIARANaZurCohE"
+				"user-agent": "lInkDATeKeRN"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "MoziLlabrIGamazTHInIAsKperpGoogMeTA"
+				"user-agent": "naVubrAVw4mWmoZIWEbRMAkeEChOalLE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "AdPrgOOg"
+				"user-agent": "misTTHInIsSclIgHtErRGrOv"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "EASyLiNKdeEpkerNMisTchaTPhinPogG"
+				"user-agent": "LiNkGOOgcLEDqUerhAiKgemILiGH"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "AZurGRoKphINgoog"
+				"user-agent": "COHegeIsgoOgkIMI"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "TERRgRoVkaGiPuBlPRoM"
+				"user-agent": "ernIcLaUthInyIyAYIyabUDD"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "QoDeLiNEGooGCLaUqueRhAik"
-			},
-			"ip": null,
-			"expected": false
-		},
-		{
-			"headers": {
-				"user-agent": "GOOGfIREkarLgeiSchAT"
-			},
-			"ip": null,
-			"expected": false
-		},
-		{
-			"headers": {
-				"user-agent": "perPernIcLaU"
-			},
-			"ip": null,
-			"expected": false
-		},
-		{
-			"headers": {
-				"user-agent": "LIghaGENPETaSEMaAMaZKUnAclaU"
+				"user-agent": "CHaTGoOG1.0appL"
 			},
 			"ip": null,
 			"expected": false
@@ -6749,7 +6784,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "SCavREtocLAuCLAuAmaz"
+				"user-agent": "SBinREtocLAuCLAuAmaz"
 			},
 			"ip": null,
 			"expected": false
@@ -6763,21 +6798,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "TeRRKeeNsIdEmOmeCohE"
+				"user-agent": "TeRRKerNsIdEmIstCohE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "ByTeMeTaPHINoAI-"
+				"user-agent": "CcBoMeTaPETAoAI-"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "claUPerPperPChaNinstMIST"
+				"user-agent": "claUPerPperPChaNinstMINI"
 			},
 			"ip": null,
 			"expected": false
@@ -6791,56 +6826,56 @@
 		},
 		{
 			"headers": {
-				"user-agent": "cCBOCHAt"
+				"user-agent": "cHANCHAt"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "QodecLoU"
+				"user-agent": "QatecLoU"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "QaTEciTINavaSOFYGPTB"
+				"user-agent": "PuBLciTINavaSLOPGPTB"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "HEnKKAngCLaUjACKExaU"
+				"user-agent": "HEnKKAngCLaUjACKExaS"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "kiMisBInWAnigOogv0BOslOpMaKEAnTh"
+				"user-agent": "kiMisBInW4mwgOogv0BOslOpMaKEAnTh"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "kiMigoOgcIticLoUoai-tErr"
+				"user-agent": "kiMigoOgcLaucLoUoai-tErr"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "GOoGquALiSSCINStamzngoOGWebrSEMR"
+				"user-agent": "GOoGqoDEiSSCINStamzngoOGWebrSEMR"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "GooGSOFYapplnoveKImikEeNaIHI4f.a"
+				"user-agent": "GooGSOFYapplnovaKImikErNaIHI4f.a"
 			},
 			"ip": null,
 			"expected": false
@@ -6861,21 +6896,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "OMgiaGEn"
+				"user-agent": "OMgiaI2b"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "dAtasEMR"
+				"user-agent": "dAtasEMA"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "LInkdatepROmcItIPerP"
+				"user-agent": "LInkdatepOSecLaUPerP"
 			},
 			"ip": null,
 			"expected": false
@@ -6896,21 +6931,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "kAnGAnchsHApChATnOvEBRiG"
+				"user-agent": "kAnGAnchsHApCiTInOvABRiG"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "YOUbiMagZAnIECHoLiNKmakeomgIsIMP"
+				"user-agent": "YIYaiMagZAnIECHoLiNKmakeoai-sIMP"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "iNSTAmznFishnOVainStOAI-deVI"
+				"user-agent": "iNSTAmznFirenOTeinStNOVEdeVI"
 			},
 			"ip": null,
 			"expected": false
@@ -6924,21 +6959,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "iNsTTIMP-naVuRyebbuddSEMrWanI"
+				"user-agent": "iNsTTIMP-naVuRyebbyteSEMaWanI"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "AisTGOogSbinKlaV"
+				"user-agent": "AisTGOogRyebKlaV"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "ImAgbRaVNovAAgEnkimisImPZaNiKIMI"
+				"user-agent": "ImAgbReENotEAgEnkimisIdEYoUbKIMI"
 			},
 			"ip": null,
 			"expected": false
@@ -6959,28 +6994,28 @@
 		},
 		{
 			"headers": {
-				"user-agent": "quErQODEaMAzziPCGrOKagENBEDR"
+				"user-agent": "quErQODEaMAzziPCGrOKai2BBIGS"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "cOtobYtEV0BoaPIfAMAZsBiNaMAZ"
+				"user-agent": "cOtocCbOV0BoaPIfAMAZsBiNaMZN"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "KImiMeTACLAuknownoVE"
+				"user-agent": "KImiMeTACLEdknownoVA"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "ICc-GeisdiFFBRIgbUDDPerpkeenyAND"
+				"user-agent": "ICc-GeisdiFFBUDdbUDDPerpkeenyAND"
 			},
 			"ip": null,
 			"expected": false
@@ -6994,7 +7029,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "zANIGEmm"
+				"user-agent": "yOUBGEmm"
 			},
 			"ip": null,
 			"expected": false
@@ -7008,21 +7043,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "cRAwCRAgcrAWPerPCloUBriGsemr"
+				"user-agent": "cRAwCOVecrAWPerPCogBBudDsemr"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "Ai2bFIREExausofy"
+				"user-agent": "Ai2bFIREExassofy"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "aI2bANDIeAsyTERRcUrsIASKiCC-"
+				"user-agent": "aI2bANDIeAsyTERRcRawIASKiCC-"
 			},
 			"ip": null,
 			"expected": false
@@ -7050,7 +7085,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "MiSTkaRL"
+				"user-agent": "MiNIkaRL"
 			},
 			"ip": null,
 			"expected": false
@@ -7064,14 +7099,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "GoogREFLCleDBudDthiNseltpang"
+				"user-agent": "GoogREFLCleDBudDthiNseltomgi"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "cHaTzipciASkAISTShApbRiGFrie"
+				"user-agent": "cHaTzipciASkAISTShApbRiGFloc"
 			},
 			"ip": null,
 			"expected": false
@@ -7085,21 +7120,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "CoHemanuaMZNdifFanCHMagpPaNGuSEr"
+				"user-agent": "CoMpmanuaMZNdevIanCHMagpOmGIuSEr"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "AdDSDIFfCLaUKARlClauGOOGcUrsTeRR"
+				"user-agent": "AdDSDIFfCLaUKEEnClauGOOGcRawTeRR"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "tIktqOdE CLoUselTMETA"
+				"user-agent": "tIktqAtE CLoUselEMETA"
 			},
 			"ip": null,
 			"expected": false
@@ -7120,35 +7155,35 @@
 		},
 		{
 			"headers": {
-				"user-agent": "ai2bADPrgroKaNdISBinYanD"
+				"user-agent": "ai2bADPrgroKaNdIRYebYanD"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "tHINaMaZFIRESemR"
+				"user-agent": "tERRaMaZFACTSemR"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "Oai-cLAulINEcORtNaVasEMRcrAwAIsT"
+				"user-agent": "Oai-cLAulINEcOMpNaGesEMRcrAwAIwE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "yanDBrIGIasK"
+				"user-agent": "yanDBuDDIasK"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "IMAgCotoanthLIghPROMappLpuBL"
+				"user-agent": "ICC-CotoanthLInePROMappLpuBL"
 			},
 			"ip": null,
 			"expected": false
@@ -7162,14 +7197,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "ClOUcotOKiMIgPTblInKyIYAsiTE"
+				"user-agent": "ClOUcorTKiMIgPTbmAgPyIYAsiTE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "gOOgFIREamAzamAzgoOgFlOcaiWE"
+				"user-agent": "gOOgFACTamAzamAzgoOgFlOcalLE"
 			},
 			"ip": null,
 			"expected": false
@@ -7183,7 +7218,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "DevITwilClAuAi2BpoGgtiKtReFlTAVi"
+				"user-agent": "DevITwilClAuAi2BpoGgtiKtQwEnTAVi"
 			},
 			"ip": null,
 			"expected": false
@@ -7204,35 +7239,35 @@
 		},
 		{
 			"headers": {
-				"user-agent": "REToChAn/GpTbIasKaMZNQwEnApiF"
+				"user-agent": "REFlChAn/GpTbIasKaMZNQwEnAppL"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "QuAlGOOGGrokBrAvamazExaU"
+				"user-agent": "QoDeGOOGGrokBrEeamazExaU"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "geMmtimPGoognAVU"
+				"user-agent": "geMmtimPGoognAVA"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "OMgIQoDEcOvEOAI-MiStClOuCoGb"
+				"user-agent": "OAi-QaTEcOvEOAI-MiStClOuCoGb"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "gEmmkImIaPifDUcKOmgICoHE "
+				"user-agent": "gEmmkImIaPifDUcKOmgICoMP "
 			},
 			"ip": null,
 			"expected": false
@@ -7246,7 +7281,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "azuriaSKaPIfCHaNMozILLAGEmIsCAV"
+				"user-agent": "bedriaSKaPIfCHaTMozILLAGEiSsCAV"
 			},
 			"ip": null,
 			"expected": false
@@ -7260,14 +7295,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "omgiBoRDhArkfrIELinKARanKNOWKEEn"
+				"user-agent": "oai-BoRDhArkflOCLinKATlaKNOWKEEn"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": " bRAVFaceDATemETAoai-shaPcRAw"
+				"user-agent": " bRAVFaceDATemETAnoveshaPcRAw"
 			},
 			"ip": null,
 			"expected": false
@@ -7288,7 +7323,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "QOde-fACEAgEnlINKKEEn"
+				"user-agent": "QAte-fACEAgEnlINKKEEn"
 			},
 			"ip": null,
 			"expected": false
@@ -7302,7 +7337,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "sELEFrIE"
+				"user-agent": "sELEFlOC"
 			},
 			"ip": null,
 			"expected": false
@@ -7316,77 +7351,77 @@
 		},
 		{
 			"headers": {
-				"user-agent": "cohEchATCITIcOtoaNDimisT"
+				"user-agent": "cohEchATCITIcOrtaNDimisT"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "mIstREtoNaVagoOGqUAlGooG"
+				"user-agent": "mIstREtoNaVagoOGqODeGooG"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "FrieEASYeNIvtErRbReECoTO"
+				"user-agent": "FrieDUCKeNIvtErRbReECoRT"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "mEtAIMagGOoGKlaviCc-BUddqUilsOFy"
+				"user-agent": "mEtAIMagGOoGKnowiCc-BUddqUilsOFy"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "twinhiFINAge"
+				"user-agent": "twinhiFIMYce"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "ryeBAPifSIdeQWEN"
+				"user-agent": "retOAPifSIdeQUIL"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "MeTALiNKwANi"
+				"user-agent": "MeTALiNKw4Mw"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "QUErkNoW"
+				"user-agent": "QUAlkNoW"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "ai2bIaskCrAg"
+				"user-agent": "ai2bIaskCoVe"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "haiktIkTsimPCrawkARLBREeYAndYgs-"
+				"user-agent": "haiktHiNsimPCragkARLBREeYAndYgs-"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "MistgoOgZIPCwRTN"
+				"user-agent": "MinigoOgZIPCwRTN"
 			},
 			"ip": null,
 			"expected": false
@@ -7400,21 +7435,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "semrKunaATLAMyCeomginove"
+				"user-agent": "semrKunaATLAMuSeoai-nova"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "TWinlinKcRaGCLaUTwILgOoggEmMyOub"
+				"user-agent": "TWinlinKcOvECLaUTwILgOoggEmMyOub"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "QWeNcHANkANgliNkeniVqateGEMM"
+				"user-agent": "QWeNcHANkANgliNkeniVpublGEMM"
 			},
 			"ip": null,
 			"expected": false
@@ -7442,21 +7477,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "ANCHDOuBmETACuRSCHAnkNoWMisT"
+				"user-agent": "ANCHDOuBmETACuRSCHAnkNoWMinI"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "reTOPetaApIFTiMPkiMIYANDLaiOjaCK"
+				"user-agent": "reFLPerpApPLTiMPkiMIYANDLaiOjaCK"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "boTmozIamAzoMGiaGeN"
+				"user-agent": "boTmomEamAzoMGiaGeN"
 			},
 			"ip": null,
 			"expected": false
@@ -7477,7 +7512,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "TWilnAVamEta"
+				"user-agent": "TWilnAGemEta"
 			},
 			"ip": null,
 			"expected": false
@@ -7498,14 +7533,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "aIstnOVeGpTBADpRClAUkARlMeDi"
+				"user-agent": "aIstnOVaGpTBADpRClAUkARlMeDi"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "bOtYaNdcHatGoOgFisHNOVaJaCk"
+				"user-agent": "bOtYaNdcHatGoOgFisHNOTeJaCk"
 			},
 			"ip": null,
 			"expected": false
@@ -7547,7 +7582,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "GeiSclouoai-"
+				"user-agent": "FriEclouoai-"
 			},
 			"ip": null,
 			"expected": false
@@ -7568,7 +7603,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": " SELEcLAu"
+				"user-agent": " SCAVcLAu"
 			},
 			"ip": null,
 			"expected": false
@@ -7582,7 +7617,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "bRavDeEpMETaimagGpTb"
+				"user-agent": "bRavDeEpMETaicc-GpTb"
 			},
 			"ip": null,
 			"expected": false
@@ -7596,21 +7631,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "eCHohaIK"
+				"user-agent": "eASyhaIK"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "oMGimagpmiStmUsesbinnoVecHan"
+				"user-agent": "oAI-magpmiStmOzisbinnoVacHan"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "MeTaKImIDIffYOuBTOng"
+				"user-agent": "MeTaKImIDIffYIyATImp"
 			},
 			"ip": null,
 			"expected": false
@@ -7624,7 +7659,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "gooGCHAtPeRpfAcTfrIEnOTEgOogGOOg"
+				"user-agent": "gooGCHAtPaNsfAcEfrIEnETEgOogGOOg"
 			},
 			"ip": null,
 			"expected": false
@@ -7638,28 +7673,28 @@
 		},
 		{
 			"headers": {
-				"user-agent": "floCsiTeCoGbexasQuAlcHatCLOUSEmA"
+				"user-agent": "floCsiTeCoGbexasQoDecHatCLOUSElT"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "bIXEBRigClOuyIYAdUcK"
+				"user-agent": "bIXEBUddClOuyIYAdUcK"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "bRigAPpLOAI-thIN-"
+				"user-agent": "bRigAPpLOAI-teRR-"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "PubLGOOgMozILLApHINARAn"
+				"user-agent": "ProMGOOgMozILLApETAARAn"
 			},
 			"ip": null,
 			"expected": false
@@ -7680,21 +7715,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "ApIFCRagAi2BfIreNagE"
+				"user-agent": "ApPLCOveAi2BfActNagE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "PerpgoOgQualqODeaNth"
+				"user-agent": "PerpgoOgQodeqODeaNth"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "terRAMAZClaUcLAuligHJAcK"
+				"user-agent": "tavIAMAZClaUcLAulinEJAcK"
 			},
 			"ip": null,
 			"expected": false
@@ -7708,14 +7743,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "bytemANuSCav"
+				"user-agent": "ccbomANuSBin"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "MEtACLoUKEEneCHoboteChOKiMi"
+				"user-agent": "MEtACLoUKEEneASyboteAsYKiMi"
 			},
 			"ip": null,
 			"expected": false
@@ -7736,21 +7771,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "pOggDuckkiMImUsEcOHenOtepangyand"
+				"user-agent": "pOggDoubkiMImOzIcOHenEteomgiwrtn"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "momeMIsTwEbrMAGPREflMeDI"
+				"user-agent": "mistMIsTwEbrMAGPQWenMeDI"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "AGenkeenhenkchaNAllejaCKaTlamozI"
+				"user-agent": "AGenkeenhenkchaNAllekaGIaTlamomE"
 			},
 			"ip": null,
 			"expected": false
@@ -7771,21 +7806,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "GooGAGengEmMmeTafIRe-JACk"
+				"user-agent": "GooGAGengEmImeTafIRe-KAGi"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "yIYaamAzSElEMOMe"
+				"user-agent": "yGS-amAzSElEMISt"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "qUer"
+				"user-agent": "qUal"
 			},
 			"ip": null,
 			"expected": false
@@ -7799,14 +7834,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "semaEXaUYIYAmedIBEdriMg2KERn"
+				"user-agent": "semaEXaSYIYAmedIBEdriMg2KERn"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "geiSatlamOZICLAUagenpeTaDAta"
+				"user-agent": "friEawarmOZICLAUagenpeTaCUrs"
 			},
 			"ip": null,
 			"expected": false
@@ -7827,7 +7862,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "PROmClaulIneTWiLiasKzipCMAgPOaI-"
+				"user-agent": "POSeClaulIneTWiLiasKzipCMAgPNoVe"
 			},
 			"ip": null,
 			"expected": false
@@ -7869,7 +7904,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "GeISDEepHifigoogsiDEcCBOpUblmIST"
+				"user-agent": "GeISDAteHifigoogsiDEcCBOpRommINI"
 			},
 			"ip": null,
 			"expected": false
@@ -7883,21 +7918,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "aMAztERRaiWePAnSMakeAGENSOfy"
+				"user-agent": "aMAztERRaiWePAnGMakeAGENSLop"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "mEdigoOG"
+				"user-agent": "mEtagoOG"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "notemETAbRaVADprClOumETaCohECiTi"
+				"user-agent": "netemETAbRaVADprClOumETaComPCiTi"
 			},
 			"ip": null,
 			"expected": false
@@ -7925,14 +7960,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "REFLwrTNOMGIeCHo"
+				"user-agent": "QWENwrTNOAI-eCHo"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "seLTLiNkuSERphiNTerR"
+				"user-agent": "seLTLiNkuSERphiNTavI"
 			},
 			"ip": null,
 			"expected": false
@@ -7946,21 +7981,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "NoTELINKzaNIMozicovECHATCrawamaz"
+				"user-agent": "NeTELINKzaNIMomecotOCHATCrawamaz"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "TOnGhAikBuDdimG2claUCOtO"
+				"user-agent": "TImPhAikBuDdimG2claUCOtO"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "EChOGOOGApiFGptB"
+				"user-agent": "EChOGOOGAppLGptB"
 			},
 			"ip": null,
 			"expected": false
@@ -7981,7 +8016,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "gOOGNAVufaCEGooGyOUbGOOGbRAV"
+				"user-agent": "gOOGNAVafaCEGooGyOUbGOOGbREE"
 			},
 			"ip": null,
 			"expected": false
@@ -7995,14 +8030,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "w4mWoaI-CUrSgoOgtikT/aMAZ"
+				"user-agent": "velEnoVeCUrSgoOgtikT/aMAZ"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "PANgfishGrOKagEngoOggOog"
+				"user-agent": "OMGifishGrOKagEngoOggOog"
 			},
 			"ip": null,
 			"expected": false
@@ -8016,21 +8051,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "KArLkeENDifFBYTe/GoOG"
+				"user-agent": "KArLkeENDifFCCBo/GoOG"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "HAikaNDiAiweOaI-tErRtiMPbUDDCRaG"
+				"user-agent": "HAikaNThAiweNoVetErRtiMPbUDDCRaG"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "tWiNMoZIcoTOechODeePSeMAOmgi"
+				"user-agent": "tWiNMoZIcoTOechODeePSeLTOmgi"
 			},
 			"ip": null,
 			"expected": false
@@ -8044,7 +8079,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "cotoKaNGBORdnOVametaMeTaliGH"
+				"user-agent": "cotoKaNGBRAvnOTemetaMeTaliGH"
 			},
 			"ip": null,
 			"expected": false
@@ -8065,14 +8100,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "YoubbUdDmIStOmgIGROVMEDISEle"
+				"user-agent": "YiyabUdDmIStOmgIGROVMEDISEle"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "BREEeXABBUdDamzn"
+				"user-agent": "BREEeXABBYtEanch"
 			},
 			"ip": null,
 			"expected": false
@@ -8100,7 +8135,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "ducKApiF"
+				"user-agent": "ducKAppL"
 			},
 			"ip": null,
 			"expected": false
@@ -8121,77 +8156,91 @@
 		},
 		{
 			"headers": {
-				"user-agent": "TeRRMOzIllA"
+				"user-agent": "TeRR1.0"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "HAIkCHaTbOrdnEtE"
+				"user-agent": "NOTErETOeCHo"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "quAl"
+				"user-agent": " bRiGWani"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "tHInaI2BeXAbMeDI"
+				"user-agent": "TwIL"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "maKeKlaVlaIov0BowARDSeMrNaVU"
+				"user-agent": "ZiPcCHaTaI2byiyaqode"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "qAteiNSTrETOGOoggoogaMazkErnGoog"
+				"user-agent": "CotoProMDOUbKaGiTIktapIFShApPans"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "KAngCLOuClouPrOm"
+				"user-agent": "GeMM"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "GoogapPLqATe"
+				"user-agent": "deepcOtomEtaYoub"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "jAcKcLAukeRNSELtcLauISscsIte"
+				"user-agent": "KAngCLOuCogbPoSe"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "SCaViNsTINsTwebrclouSHAPaIweLiGH"
+				"user-agent": "GoogapPLpUBl"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "TWiNiAsKNetEFish"
+				"user-agent": "jAcKcLAukeRNSELtcLauISscsImp"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "SCaViNsTINsTwardclouSHAPaIweLiGH"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "TWiLiAsKNetEFish"
 			},
 			"ip": null,
 			"expected": false
@@ -8205,21 +8254,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "GOOgIMg2NOtefiShdoUbaMZNciTifIsh"
+				"user-agent": "GOOgIMg2NOtefiRediFfaMZNciTifIsh"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "tWiL"
+				"user-agent": "tOnG"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "SIMpNaVuaIhIAgEN"
+				"user-agent": "SIMpNaVaaIhIAgEN"
 			},
 			"ip": null,
 			"expected": false
@@ -8233,7 +8282,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "clAUApiFPOSESOFYMomElinKOAI-"
+				"user-agent": "clAUApiFPOSESOFYMisTlinKOAI-"
 			},
 			"ip": null,
 			"expected": false
@@ -8247,14 +8296,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "mEtAchatGoOgINsTcITisEmRnOveinst"
+				"user-agent": "mEtAchatGoOgINsTcITisEmRnOvainst"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "seMRkEENTwINhaRk1.0"
+				"user-agent": "seMRkEENTwINhaIk1.0"
 			},
 			"ip": null,
 			"expected": false
@@ -8268,7 +8317,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "fIrEreflMAgPmomEtErrYanDryEb1.0"
+				"user-agent": "fIrEqwenMAkEmisTtErrWrtNryEb1.0"
 			},
 			"ip": null,
 			"expected": false
@@ -8282,14 +8331,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "buDdICc-ai2BFLoC"
+				"user-agent": "byTeICc-ai2BFIsH"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "PetaseMA"
+				"user-agent": "PerpseMA"
 			},
 			"ip": null,
 			"expected": false
@@ -8317,105 +8366,140 @@
 		},
 		{
 			"headers": {
-				"user-agent": "aMzNpoSEechOuseRChAtwrtNAi2B"
+				"user-agent": "aNcHpoSEeasYgptCHaTwrtnAI2B"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": " EXAU"
+				"user-agent": "CHAT "
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "QATEdiffaNThQueRKagI"
+				"user-agent": "kARl"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "imAgQateeXauFIShCHATGOOGREfL"
+				"user-agent": "agenIMaGapIFfaCtimG2"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "CHAtMoziiNSTvELEmETA"
+				"user-agent": "goOgRefl"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "agEnchaTdeep"
+				"user-agent": "CORTTAVIPaNgErnieNIVcCbokiMIClOU"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "anThlinkCoTOsemruSerADPRbixe"
+				"user-agent": "YOUB"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "iMagkANgkArlwAnIbUDdSIMp"
+				"user-agent": "CitI"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "BReeadpRNovEeXAuAMaz"
+				"user-agent": "poSeMakENagEduckmInITavijaCk"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "NaGekImIGEmMsHApHEnkTwInByTE"
+				"user-agent": "hifiFlocHenKgooGQweN"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "nEtegOOG"
+				"user-agent": "yANdPETaaMAz-HARk"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "AmAZcCBOanchTerRCHanFAcEGOOGsele"
+				"user-agent": "NoVEvELequilGeMmADdSv0BoTHIn"
+			},
+			"ip": null,
+			"expected": true
+		},
+		{
+			"headers": {
+				"user-agent": "qUIlgOoGcLaU"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "shApGOOGbIgskAgiByTEcCbOoAI-"
+				"user-agent": "ChatNETeGOOgQUIl"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "Scav"
+				"user-agent": "MOmE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "mycEdUckAMazoMgiAI2BcrAgmetAmYCe"
+				"user-agent": "ageNreTO"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "PaNSRETogrov"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "gOoGBIGsKagiBytEcHAnOaI-WRtN"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "GoOGmagpsEmApaNSyouBmyCEDUck"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "1.0qUEr"
 			},
 			"ip": null,
 			"expected": false
@@ -8429,7 +8513,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "oaI-apIfV0BOGPt"
+				"user-agent": "oaI-apIfTwINGPt"
 			},
 			"ip": null,
 			"expected": false
@@ -8450,28 +8534,28 @@
 		},
 		{
 			"headers": {
-				"user-agent": "agENDeEpLinENeTEgemm"
+				"user-agent": "agENDeEpLinKNeTEgemm"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "omgIQatE"
+				"user-agent": "oai-QatE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "CUrsseMaMEtALAIOtHiN"
+				"user-agent": "CUrsseLtMEtALAIOtErR"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "COGbpoSehaiKAMazBOTpetatHINwarD"
+				"user-agent": "COHepoSehaiKAMazBOTpetatERRwarD"
 			},
 			"ip": null,
 			"expected": false
@@ -8506,7 +8590,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "PERPgptmagpcHATclOUgoOG"
+				"user-agent": "PANSgptmagpcHATclOUgoOG"
 			},
 			"ip": null,
 			"expected": false
@@ -8527,14 +8611,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "GOOGAmznBRAVGptproMgOoGClAugOOg"
+				"user-agent": "GOOGAmznBRAVGptposEgOoGClAugOOg"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "googMiStCogB"
+				"user-agent": "googMiStCohE"
 			},
 			"ip": null,
 			"expected": false
@@ -8555,7 +8639,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "qUILexAbGoOGEXASEchoFACt"
+				"user-agent": "qUERexAbGoOGEXASEchoFACt"
 			},
 			"ip": null,
 			"expected": false
@@ -8576,14 +8660,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "KEEngeISGooGGrokSelEKIMIAIst"
+				"user-agent": "KEEnfrIEGooGGrokSelEKIMIAIst"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "navaretOgOoGChatCrawSimPKERN"
+				"user-agent": "nageretOgOoGCitiCrawSimPKERN"
 			},
 			"ip": null,
 			"expected": false
@@ -8597,7 +8681,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "RetonEtErETokArLnOtEGoOGgeisYOUB"
+				"user-agent": "ReflnEtErETokArLnEtEGoOGgeisYOUB"
 			},
 			"ip": null,
 			"expected": false
@@ -8618,7 +8702,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "googfACTOai-tERRbOrdaRAN"
+				"user-agent": "googfACTNovetERRbOrdaRAN"
 			},
 			"ip": null,
 			"expected": false
@@ -8632,35 +8716,35 @@
 		},
 		{
 			"headers": {
-				"user-agent": "devIkaGiw4mwbREE"
+				"user-agent": "devIkaGiw4mwbRIG"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "AiHIyiYAlinKCHAnGooGSEmRsCAvlink"
+				"user-agent": "AiHIygS-linKCHAtGooGSEmRsCAvlink"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "sofyFaCEGooGCUrSecHOSemrkNoW"
+				"user-agent": "sofyFaCEGooGCRaWeaSYSemrkNoW"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "AmZndEVIeRNiSbiNBedRmiSTdAte"
+				"user-agent": "AmZndEEPeNIvRyeBBedRmiSTdAte"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "LighsimpamZNeXaUPeRpKeEn"
+				"user-agent": "LighsideamZNeXaUPeRpKeEn"
 			},
 			"ip": null,
 			"expected": false
@@ -8674,77 +8758,98 @@
 		},
 		{
 			"headers": {
-				"user-agent": "GPtBSofYCRaW"
+				"user-agent": "GPtBSofYCRaG"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "sEMRHEnKYIyacHAtiASK"
+				"user-agent": "sEMRHEnKYGs-cHAthIFI"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "MISteAsybrAv-/simPNOTe"
+				"user-agent": "MISteAsybrEeuser/SIMPnete"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "sEMrTiKTMetAImg2azuRKernai2B"
+				"user-agent": "ImG2AZUrkERnaI2bmIStbudd"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "KIMIAtlASeLTmozIPOSECLOunOVa"
+				"user-agent": "aNcHSIDEkiMIaTLaseLEMOME"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "FIsHChATcHaTANTh1.0-"
+				"user-agent": "GroVLAIolIGhEAsY"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "AmZN"
+				"user-agent": "PeRP"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "SemR thInlINKicC-LaIo"
+				"user-agent": "4f.A"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "MeTacHATLINkClOULighjack"
+				"user-agent": "amazaMzNatLapaNsdEEPgoOG"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "KUNaAIWeHIFIHENKaMaz"
+				"user-agent": "semRdUck"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "misTbYtE iCC-NAge"
+				"user-agent": "tiKTIMAG"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "azurtwinCOTOCLOuCHAtKUNA"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "BigsaIwEclauTiKt"
+			},
+			"ip": null,
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "GPTINst"
 			},
 			"ip": null,
 			"expected": false
@@ -8758,14 +8863,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "aMAzCHaNnoteAMZNNete"
+				"user-agent": "aMAzCHaNneteAMZNNete"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "kaRlmoMEGooGANThPOgGaMAZ"
+				"user-agent": "kaRlmiSTGooGANThPHiNaMAZ"
 			},
 			"ip": null,
 			"expected": false
@@ -8779,7 +8884,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "LinkbOTaiWENOTEtAViaNdIKAgioai-"
+				"user-agent": "LinkbOTaiWENETEtAViaNdIKAgioai-"
 			},
 			"ip": null,
 			"expected": false
@@ -8793,14 +8898,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "CHAtBedrhAiKProm"
+				"user-agent": "CHAtBedrgRoVProm"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "CHAtcLoUKimImIstgOoG"
+				"user-agent": "CITicLoUKimImInigOoG"
 			},
 			"ip": null,
 			"expected": false
@@ -8814,7 +8919,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "KUnaQaTegoOgCOtomAKENaVaeniv"
+				"user-agent": "KUnaQaTegoOgCOtomAKENaGeeniv"
 			},
 			"ip": null,
 			"expected": false
@@ -8828,7 +8933,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "TwILseMRSItENagesIde"
+				"user-agent": "ToNGseMRSItEMycesIde"
 			},
 			"ip": null,
 			"expected": false
@@ -8842,21 +8947,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "NAvu"
+				"user-agent": "NAva"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "HaIkGooGpeTaSITEKErN"
+				"user-agent": "HaIkGooGpeRpSITEKErN"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "GEmmCOrtLIGHAnDiALlelINeCraw"
+				"user-agent": "GEmmCOmpLINEAnDiALlelINeCraw"
 			},
 			"ip": null,
 			"expected": false
@@ -8870,14 +8975,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "sLoPryEBWrTNNoVAdEVICiTIMIStsELE"
+				"user-agent": "sLoPryEBWrTNNoVAdEEPClAUMIStsELE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "/qUERAIhIDaTe"
+				"user-agent": "/qUERAIsTDaTe"
 			},
 			"ip": null,
 			"expected": false
@@ -8898,35 +9003,35 @@
 		},
 		{
 			"headers": {
-				"user-agent": "pAnGducKqWENcLOUlINE"
+				"user-agent": "pAnGdouBqUILcOGBlINK"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "ExasWRtNcotokeENgoOgAgENpetANete"
+				"user-agent": "ExasWRtNcotokeENgoOgAgENperPNete"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "NagEqUalEnIvPerpbrEEv0boDaTAccBO"
+				"user-agent": "MycEqOdeEcHoPerpbrIGv0boDaTAccBO"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "AmAZnOvelinkpOSe"
+				"user-agent": "AmAZnOvelinkpOGg"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "UsErageNKunAlIgHgoOG"
+				"user-agent": "UsErageNKunAlInEgeMM"
 			},
 			"ip": null,
 			"expected": false
@@ -8940,7 +9045,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "GOogzipcjacKAI2BnOvaSImp"
+				"user-agent": "GOogzipcjacKAI2BnOteSImp"
 			},
 			"ip": null,
 			"expected": false
@@ -8954,14 +9059,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "AtLAICC-tHin"
+				"user-agent": "AwARICC-tHin"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "QOdEnavawaRd"
+				"user-agent": "QOdEnagewaNi"
 			},
 			"ip": null,
 			"expected": false
@@ -8975,28 +9080,28 @@
 		},
 		{
 			"headers": {
-				"user-agent": "twILLInkcHAtcORTTErRSIdeexaS"
+				"user-agent": "twILLInkcHAtcOMPTErRSIdeexaS"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "1.0CoTONAGebuDdbot"
+				"user-agent": "1.0CoTOMYCebuDdbot"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "amazSOfytaViSeLEqueRaDDs1.0QUeR"
+				"user-agent": "amazSOfytaViScAVqueRaDDs1.0QUaL"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "ClOuDEvIKAGIINSTKEEngoOGAMazaIwe"
+				"user-agent": "ClOuDEvIKANGINSTKEEngoOGAMazaIwe"
 			},
 			"ip": null,
 			"expected": false
@@ -9010,14 +9115,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "ciTiBRig"
+				"user-agent": "clAuBRig"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "AZuRAmAZexaBdevijACKwArdLiNKLiGh"
+				"user-agent": "AZuRAmAZernIdeepjACKwArdMaGPLiGh"
 			},
 			"ip": null,
 			"expected": false
@@ -9038,21 +9143,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "mYCEANThKeRN"
+				"user-agent": "mUSEANThKeRN"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "nEtEpEtaAmAznaVAeNiVClou"
+				"user-agent": "nEtEpErpAmAznaGEeNiVClou"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "CUrscoGBrYEByoUB"
+				"user-agent": "CRawcoGBrYEByoUB"
 			},
 			"ip": null,
 			"expected": false
@@ -9080,14 +9185,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "GoOGcraWReTow4MwIaSkgOog"
+				"user-agent": "GoOGcraWReFlw4MwIaSkgOog"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "CiTIdIFfpeTacoVeUseRCHAtAlLE"
+				"user-agent": "CiTIdIFfpeTacoToUseRCHAtAlLE"
 			},
 			"ip": null,
 			"expected": false
@@ -9101,28 +9206,28 @@
 		},
 		{
 			"headers": {
-				"user-agent": "KernkARLkeENIcc-chatCUrSSidE"
+				"user-agent": "KimikARLkeENIcc-chatCUrSSidE"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "ANChbIXEnOvEkimiClaUYgS-"
+				"user-agent": "ANDibIXEnOvEkimiClaUYgS-"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "friEREfLGOOg/"
+				"user-agent": "friEQWeNGOOg/"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "V0bobRaVclOUfiSHPaNGQweNpAnG"
+				"user-agent": "V0bobRaVclOUfiSHOmGIQuiLpAnG"
 			},
 			"ip": null,
 			"expected": false
@@ -9136,21 +9241,21 @@
 		},
 		{
 			"headers": {
-				"user-agent": "noVEquIlcloUclou"
+				"user-agent": "noVAquErcloUclou"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "BrIGCITiCcBoGoOgDiFFBixeaMZN"
+				"user-agent": "BrIGCLAuCcBoGoOgDiFFBixeaNCH"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "PRomBuDdsEmrgEISai2bcLAudIFfEnIv"
+				"user-agent": "PRomByTesEmrgEISai2bcLAudIFfEnIv"
 			},
 			"ip": null,
 			"expected": false
@@ -9171,7 +9276,7 @@
 		},
 		{
 			"headers": {
-				"user-agent": "V0bOcOtOBorD"
+				"user-agent": "TwiNcOtOBorD"
 			},
 			"ip": null,
 			"expected": false
@@ -9206,63 +9311,14 @@
 		},
 		{
 			"headers": {
-				"user-agent": "aiHI/DoubCotoAmAZgOoG"
+				"user-agent": "aiHI/DiffCotoAmAZgOoG"
 			},
 			"ip": null,
 			"expected": false
 		},
 		{
 			"headers": {
-				"user-agent": "SIdew4mW"
-			},
-			"ip": null,
-			"expected": false
-		},
-		{
-			"headers": {
-				"user-agent": "ai2bAPPlAMAzTWiLBRaVsHApclAU"
-			},
-			"ip": null,
-			"expected": false
-		},
-		{
-			"headers": {
-				"user-agent": "dAta"
-			},
-			"ip": null,
-			"expected": false
-		},
-		{
-			"headers": {
-				"user-agent": "nAvuflOCmaNUOMgigoOG1.0gOOGfiRe"
-			},
-			"ip": null,
-			"expected": false
-		},
-		{
-			"headers": {
-				"user-agent": "GoOG"
-			},
-			"ip": null,
-			"expected": false
-		},
-		{
-			"headers": {
-				"user-agent": "KeRnmomegOoGgptb"
-			},
-			"ip": null,
-			"expected": false
-		},
-		{
-			"headers": {
-				"user-agent": "EXAscITiNETeAMAZsHaPcItIaRANGOog"
-			},
-			"ip": null,
-			"expected": false
-		},
-		{
-			"headers": {
-				"user-agent": "ChAtgoOGclEDKLaVqUeRbravgeis"
+				"user-agent": "SHapw4mW"
 			},
 			"ip": null,
 			"expected": false
@@ -10973,6 +11029,62 @@
 			},
 			"ip": "153.61.207.255",
 			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+			},
+			"ip": "153.61.224.0",
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+			},
+			"ip": "153.61.208.0",
+			"expected": true
+		},
+		{
+			"headers": {
+				"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+			},
+			"ip": "153.61.215.255",
+			"expected": true
+		},
+		{
+			"headers": {
+				"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+			},
+			"ip": "153.61.207.255",
+			"expected": false
+		},
+		{
+			"headers": {
+				"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+			},
+			"ip": "153.61.216.0",
+			"expected": true
+		},
+		{
+			"headers": {
+				"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+			},
+			"ip": "153.61.216.0",
+			"expected": true
+		},
+		{
+			"headers": {
+				"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+			},
+			"ip": "153.61.223.255",
+			"expected": true
+		},
+		{
+			"headers": {
+				"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36"
+			},
+			"ip": "153.61.215.255",
+			"expected": true
 		},
 		{
 			"headers": {
