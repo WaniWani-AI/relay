@@ -1553,6 +1553,18 @@ function serveScenarios(): ServeCase[] {
 			pageService: { ...poppyDocument, status: 404 },
 		},
 		{
+			name: "poppy.json with slow site rules",
+			request: poppyFromBrowser(),
+			siteRules: { ...poppyRules(), headerDelayMs: 600 },
+			pageService: poppyDocument,
+		},
+		{
+			name: "poppy.json slower than headers but within ask deadline",
+			request: poppyFromBrowser(),
+			siteRules: poppyRules(),
+			pageService: { ...poppyDocument, headerDelayMs: 150 },
+		},
+		{
 			name: "poppy.json query is null",
 			request: poppyFromBrowser({ method: "QUERY", body: "price" }),
 			siteRules: poppyRules(),

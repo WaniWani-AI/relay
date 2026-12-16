@@ -6,6 +6,7 @@ import {
 	matchesPath,
 	normalizePath,
 	type PageFormat,
+	POPPY_PATH,
 	pageFormat,
 	prefersMarkdown,
 	readRequestBody,
@@ -401,7 +402,7 @@ async function serveCloudFront(
 	if (searchQuery && bytes === null) {
 		return null;
 	}
-	const match = await findSite(hostname, options);
+	const match = await findSite(hostname, path, options);
 	if (!match) {
 		return null;
 	}
@@ -500,6 +501,7 @@ function searchBody(
 
 async function findSite(
 	hostname: string,
+	path: string,
 	options: ServeAgentPageOptions,
 ): Promise<SiteMatch | null> {
 	const key = readKey(options.key);
@@ -510,8 +512,11 @@ async function findSite(
 	if (!apiUrl) {
 		return null;
 	}
-	const rules = await loadSiteRules(apiUrl, key.ingestToken, (work) =>
-		schedule(work, undefined),
+	const rules = await loadSiteRules(
+		apiUrl,
+		key.ingestToken,
+		(work) => schedule(work, undefined),
+		path === POPPY_PATH,
 	);
 	if (!rules) {
 		return null;
@@ -544,7 +549,7 @@ async function answerAgentPage(
 	) {
 		return null;
 	}
-	const match = await findSite(hostname, options);
+	const match = await findSite(hostname, path, options);
 	if (!match) {
 		return null;
 	}
@@ -730,7 +735,7 @@ export async function handleViewerRequest(
 		if (hostname === null) {
 			return null;
 		}
-		const match = await findSite(hostname, options);
+		const match = await findSite(hostname, path, options);
 		if (!match) {
 			return null;
 		}

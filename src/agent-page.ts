@@ -93,12 +93,9 @@ type CacheEntry = {
 
 const cache = new Map<string, CacheEntry>();
 
-async function fetchSiteRules(
-	url: string,
-	timeoutMs: number,
-): Promise<SiteRules | null> {
+async function fetchSiteRules(url: string): Promise<SiteRules | null> {
 	const response = await fetch(url, {
-		signal: AbortSignal.timeout(timeoutMs),
+		signal: AbortSignal.timeout(settings.requestTimeoutMs),
 	});
 	if (!response.ok) {
 		await response.body?.cancel().catch(() => {});
@@ -108,15 +105,11 @@ async function fetchSiteRules(
 	return parseSiteRules(isObject(body) ? body.data : null);
 }
 
-function startFetch(
-	entry: CacheEntry,
-	url: string,
-	timeoutMs: number,
-): Promise<SiteRules | null> {
+function startFetch(entry: CacheEntry, url: string): Promise<SiteRules | null> {
 	const now = Date.now();
 	entry.lastAttemptAt = now;
 	entry.lastAttemptOk = false;
-	const work = fetchSiteRules(url, timeoutMs)
+	const work = fetchSiteRules(url)
 		.catch(() => null)
 		.then((rules) => {
 			if (rules) {
@@ -134,11 +127,13 @@ function startFetch(
 /**
  * The rules for this org. Awaits the first fetch, then serves the cache and refreshes it in the background once it is stale.
  * At most one fetch per org is in flight.
+ * The first fetch can take `requestTimeoutMs`. A patient caller waits for it and starts a new one at once after a failure. Any other caller waits `siteRulesTimeoutMs` at most, and the fetch goes on in the background.
  */
 export async function loadSiteRules(
 	apiUrl: string,
 	ingestToken: string,
 	background: (work: Promise<unknown>) => void,
+	patient: boolean,
 ): Promise<SiteRules | null> {
 	const url = `${apiUrl}/api/v2/agent-traffic/serve/${ingestToken}/rules`;
 	let entry = cache.get(url);
@@ -159,17 +154,27 @@ export async function loadSiteRules(
 			entry.lastAttemptOk ||
 			now - entry.lastAttemptAt >= settings.siteRulesRetryMs;
 		if (stale && retryDue && !entry.inFlight) {
-			background(startFetch(entry, url, settings.requestTimeoutMs));
+			background(startFetch(entry, url));
 		}
 		return entry.rules;
 	}
-	if (entry.inFlight) {
-		return entry.inFlight;
-	}
-	if (now - entry.lastAttemptAt < settings.siteRulesRetryMs) {
+	if (
+		!patient &&
+		!entry.inFlight &&
+		now - entry.lastAttemptAt < settings.siteRulesRetryMs
+	) {
 		return null;
 	}
-	return startFetch(entry, url, settings.siteRulesTimeoutMs);
+	const work = entry.inFlight ?? startFetch(entry, url);
+	if (patient) {
+		return work;
+	}
+	const rules = await within(work, settings.siteRulesTimeoutMs);
+	if (rules === TIMEOUT) {
+		background(work);
+		return null;
+	}
+	return rules;
 }
 
 /** The pathname without its trailing slashes, except for the root. */
@@ -316,8 +321,10 @@ export function prefersMarkdown(accept: string): boolean {
 /** Cloudflare's search path. Any client may search, with a `GET` or a `QUERY`, and the service searches before it answers. */
 export const SEARCH_PATH = "/.well-known/search";
 
+export const POPPY_PATH = "/.well-known/poppy.json";
+
 /** The paths that any client can read, always as Markdown. Personal agents such as Muse read `poppy.json` in a browser that looks like a person's. */
-const PUBLIC_PATHS = new Set([SEARCH_PATH, "/.well-known/poppy.json"]);
+const PUBLIC_PATHS = new Set([SEARCH_PATH, POPPY_PATH]);
 
 export const isPublicPath = (path: string): boolean => PUBLIC_PATHS.has(path);
 
@@ -357,7 +364,7 @@ export type AgentPage = {
 
 /**
  * Fetches the stored page in the agent's format within both deadlines and the size cap, or null. The home page URL has no trailing slash, which the app would answer with a redirect.
- * The search path waits `askMs` for the headers, since the service searches before it answers.
+ * A public path waits `askMs` for the headers: the service searches before it answers, and a personal agent that gets no `poppy.json` can remember that the company has no agent.
  * A 429 for the search path comes back with its `Retry-After`, so the agent sees the rate limit. Any other answer that is not a 200 gives null.
  */
 export async function fetchAgentPage(
@@ -383,7 +390,7 @@ export async function fetchAgentPage(
 	try {
 		const response = await within(
 			fetch(`${rules.pagesUrl}/${page.hostname}${path}${search}`, init),
-			page.path === SEARCH_PATH
+			isPublicPath(page.path)
 				? rules.deadlines.askMs
 				: rules.deadlines.headersMs,
 		);

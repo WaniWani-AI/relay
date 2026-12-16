@@ -3626,6 +3626,106 @@
 			}
 		},
 		{
+			"name": "poppy.json with slow site rules",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/poppy.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}",
+				"headerDelayMs": 600
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/plain; charset=utf-8"
+				},
+				"body": "{\"protocol_version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case89",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/plain; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"protocol_version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/poppy.json",
+					"method": "GET",
+					"headers": {
+						"accept": "text/markdown",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.7"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "poppy.json slower than headers but within ask deadline",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/poppy.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/plain; charset=utf-8"
+				},
+				"body": "{\"protocol_version\":\"1.0\"}",
+				"headerDelayMs": 150
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case90",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/plain; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"protocol_version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/poppy.json",
+					"method": "GET",
+					"headers": {
+						"accept": "text/markdown",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.7"
+					},
+					"body": null
+				}
+			}
+		},
+		{
 			"name": "poppy.json query is null",
 			"request": {
 				"method": "QUERY",
@@ -3651,7 +3751,7 @@
 				"body": "{\"protocol_version\":\"1.0\"}"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case89",
+			"ingestToken": "case91",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
@@ -3682,7 +3782,7 @@
 				"body": "{\"protocol_version\":\"1.0\"}"
 			},
 			"apiUrl": "https://api.test",
-			"ingestToken": "case90",
+			"ingestToken": "case92",
 			"expected": {
 				"answer": null,
 				"pageRequest": null
