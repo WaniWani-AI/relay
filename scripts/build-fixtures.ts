@@ -1526,8 +1526,62 @@ function serveScenarios(): ServeCase[] {
 				headerDelayMs: 150,
 			}),
 		},
+		{
+			name: "poppy.json get from a browser",
+			request: poppyFromBrowser(),
+			siteRules: poppyRules(),
+			pageService: poppyDocument,
+		},
+		{
+			name: "poppy.json head from a browser",
+			request: poppyFromBrowser({ method: "HEAD" }),
+			siteRules: poppyRules(),
+			pageService: poppyDocument,
+		},
+		{
+			name: "poppy.json get from an agent that asks for json",
+			request: get(`${host}/.well-known/poppy.json`, {
+				accept: "application/json",
+			}),
+			siteRules: poppyRules(),
+			pageService: poppyDocument,
+		},
+		{
+			name: "poppy.json that the page service does not have is null",
+			request: poppyFromBrowser(),
+			siteRules: poppyRules(),
+			pageService: { ...poppyDocument, status: 404 },
+		},
+		{
+			name: "poppy.json query is null",
+			request: poppyFromBrowser({ method: "QUERY", body: "price" }),
+			siteRules: poppyRules(),
+			pageService: poppyDocument,
+		},
+		{
+			name: "poppy.json lookalike get from a browser",
+			request: poppyFromBrowser({ url: `${host}/.well-known/poppy.jsonx` }),
+			siteRules: poppyRules(),
+			pageService: poppyDocument,
+		},
 	];
 }
+
+const poppyDocument: FakeAnswer = {
+	status: 200,
+	headers: { "content-type": "text/plain; charset=utf-8" },
+	body: '{"protocol_version":"1.0"}',
+};
+
+const poppyFromBrowser = (extra: Partial<ServeCase["request"]> = {}) =>
+	get(
+		"https://www.example.com/.well-known/poppy.json",
+		{ "user-agent": BROWSER, accept: "text/html,*/*;q=0.8" },
+		extra,
+	);
+
+const poppyRules = () =>
+	rulesAnswer({}, { agentPages: { enabled: true, paths: ["/*"] } });
 
 const searchRules = (deadlines: Record<string, unknown> = {}) =>
 	rulesAnswer(

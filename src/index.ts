@@ -1,6 +1,7 @@
 import {
 	type AgentPageRequest,
 	fetchAgentPage,
+	isPublicPath,
 	loadSiteRules,
 	matchesPath,
 	normalizePath,
@@ -535,11 +536,11 @@ async function answerAgentPage(
 ): Promise<PageAnswer | null> {
 	const { method, hostname } = request;
 	const path = normalizePath(request.pathname);
-	const search = path === SEARCH_PATH;
+	const publicPath = isPublicPath(path);
 	const searchQuery = isSearchQuery(method, path);
 	if (
 		!(isPageMethod(method) || searchQuery) ||
-		!(search || request.agent || prefersMarkdown(request.accept))
+		!(publicPath || request.agent || prefersMarkdown(request.accept))
 	) {
 		return null;
 	}
@@ -559,7 +560,7 @@ async function answerAgentPage(
 	if (!matchesPath(path, site.agentPages.paths)) {
 		return null;
 	}
-	const format = search
+	const format = publicPath
 		? "markdown"
 		: servedFormat(request.agent && !request.crawler, request.accept);
 	if (!format) {
@@ -701,7 +702,7 @@ function takeMarkFromUri(request: CloudFrontRequest): Mark | null {
 }
 
 /**
- * For the viewer-request handler on CloudFront. Strips a `/__waniwani-agent/` prefix the client sent, then, for a GET or HEAD from an AI agent, or a GET, HEAD or QUERY on the search path from any client, loads the rules of the site of the `host` header.
+ * For the viewer-request handler on CloudFront. Strips a `/__waniwani-agent/` prefix the client sent, then, for a GET or HEAD from an AI agent, a GET or HEAD on `/.well-known/poppy.json` from any client, or a GET, HEAD or QUERY on the search path from any client, loads the rules of the site of the `host` header.
  * Returns the 403 response when the site blocks the user agent. CloudFront never caches a response made at viewer-request, so a block takes effect at once.
  * When the site serves an agent page for the path and the user agent acts for a user, rewrites `request.uri` to `/__waniwani-agent/<format>;<query>;<user agent>/<host><original uri>` so the origin-request handler serves the page under its own cache key, which holds the query whatever the cache policy. The origin-request handler often gets neither the query nor the user agent of the viewer. The request stays unmarked when the new URI would pass the CloudFront URI limit.
  * Call `recordAgentVisit` before it, so the event holds the original path. Never throws and never rejects.
@@ -716,13 +717,13 @@ export async function handleViewerRequest(
 		const method = request.method.toUpperCase();
 		const path = normalizePath(request.uri);
 		const accept = cloudFrontHeaderList(request, "accept") ?? "";
-		const search = path === SEARCH_PATH;
+		const publicPath = isPublicPath(path);
 		if (!(isPageMethod(method) || isSearchQuery(method, path))) {
 			return null;
 		}
 		const agent =
-			!search && !prefersMarkdown(accept) && isAgent(request, options);
-		if (!(search || prefersMarkdown(accept) || agent)) {
+			!publicPath && !prefersMarkdown(accept) && isAgent(request, options);
+		if (!(publicPath || prefersMarkdown(accept) || agent)) {
 			return null;
 		}
 		const hostname = hostnameOf(cloudFrontHeader(request, "host") ?? undefined);
@@ -740,7 +741,7 @@ export async function handleViewerRequest(
 		if (blocked) {
 			return toCloudFrontResponse(blocked);
 		}
-		const format = search
+		const format = publicPath
 			? "markdown"
 			: servedFormat(agent && !check(request, false, isCrawler), accept);
 		if (

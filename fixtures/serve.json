@@ -3437,6 +3437,256 @@
 					"body": null
 				}
 			}
+		},
+		{
+			"name": "poppy.json get from a browser",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/poppy.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/plain; charset=utf-8"
+				},
+				"body": "{\"protocol_version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case85",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/plain; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"protocol_version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/poppy.json",
+					"method": "GET",
+					"headers": {
+						"accept": "text/markdown",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.6"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "poppy.json head from a browser",
+			"request": {
+				"method": "HEAD",
+				"url": "https://www.example.com/.well-known/poppy.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/plain; charset=utf-8"
+				},
+				"body": "{\"protocol_version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case86",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/plain; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": null
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/poppy.json",
+					"method": "GET",
+					"headers": {
+						"accept": "text/markdown",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.6"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "poppy.json get from an agent that asks for json",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/poppy.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+					"accept": "application/json"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/plain; charset=utf-8"
+				},
+				"body": "{\"protocol_version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case87",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/plain; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"protocol_version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/poppy.json",
+					"method": "GET",
+					"headers": {
+						"accept": "text/markdown",
+						"x-waniwani-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+						"x-waniwani-relay": "0.7.6"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "poppy.json that the page service does not have is null",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/poppy.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 404,
+				"headers": {
+					"content-type": "text/plain; charset=utf-8"
+				},
+				"body": "{\"protocol_version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case88",
+			"expected": {
+				"answer": null,
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/poppy.json",
+					"method": "GET",
+					"headers": {
+						"accept": "text/markdown",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.6"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "poppy.json query is null",
+			"request": {
+				"method": "QUERY",
+				"url": "https://www.example.com/.well-known/poppy.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				},
+				"body": "price"
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/plain; charset=utf-8"
+				},
+				"body": "{\"protocol_version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case89",
+			"expected": {
+				"answer": null,
+				"pageRequest": null
+			}
+		},
+		{
+			"name": "poppy.json lookalike get from a browser",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/poppy.jsonx",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/plain; charset=utf-8"
+				},
+				"body": "{\"protocol_version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case90",
+			"expected": {
+				"answer": null,
+				"pageRequest": null
+			}
 		}
 	]
 }

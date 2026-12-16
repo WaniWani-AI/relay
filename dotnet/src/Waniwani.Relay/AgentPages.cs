@@ -19,6 +19,7 @@ namespace Waniwani.Relay
         public const long SiteRulesRetryMs = 5_000;
         public const int SearchMaxBodyBytes = 16_384;
         public const string SearchPath = "/.well-known/search";
+        public const string PoppyPath = "/.well-known/poppy.json";
         public const string UsApiUrl = "https://app.waniwani.ai";
         public const string EuApiUrl = "https://eu.app.waniwani.ai";
     }
