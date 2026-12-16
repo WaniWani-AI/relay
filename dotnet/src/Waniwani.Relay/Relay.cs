@@ -484,7 +484,7 @@ namespace Waniwani.Relay
             {
                 return null;
             }
-            var rules = await _siteRules.LoadAsync(_apiUrl, _key.IngestToken).ConfigureAwait(false);
+            var rules = await _siteRules.LoadAsync(_apiUrl, _key.IngestToken, path == Settings.PoppyPath).ConfigureAwait(false);
             var site = rules?.Sites.FirstOrDefault(entry => entry.Hostname == hostname);
             if (rules == null || site == null)
             {

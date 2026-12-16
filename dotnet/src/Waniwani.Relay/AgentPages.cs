@@ -123,7 +123,7 @@ namespace Waniwani.Relay
                             request.Content = new ByteArrayContent(page.Body.Bytes);
                             request.Content.Headers.TryAddWithoutValidation("content-type", page.Body.ContentType);
                         }
-                        var headersDeadline = ToTimeSpan(searchPath ? rules.AskMs : rules.HeadersMs);
+                        var headersDeadline = ToTimeSpan(searchPath || page.Path == Settings.PoppyPath ? rules.AskMs : rules.HeadersMs);
                         var sending = http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel.Token);
                         var first = await Task.WhenAny(sending, Task.Delay(headersDeadline)).ConfigureAwait(false);
                         if (first != sending)

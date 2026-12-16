@@ -51,6 +51,13 @@ const poppyDocument: Handler = () =>
 		headers: { "content-type": "text/plain; charset=utf-8" },
 	});
 
+const slow =
+	(ms: number, handler: Handler): Handler =>
+	async (...call) => {
+		await new Promise((resolve) => setTimeout(resolve, ms));
+		return handler(...call);
+	};
+
 async function setup(routes: Record<string, Handler> = {}) {
 	const relay = await freshRelay();
 	const { calls } = stubFetch({
@@ -185,5 +192,51 @@ describe("/.well-known/poppy.json", () => {
 		const request = viewerRequest("/pricing");
 		await view(request);
 		expect(request.uri).toBe("/pricing");
+	});
+
+	it("waits for slow site rules and a slow document on a cold server", async () => {
+		const { get } = await setup({
+			[RULES_URL]: slow(600, siteRules()),
+			[POPPY_URL]: slow(200, poppyDocument),
+		});
+		expect(await (await get())?.text()).toBe(DOCUMENT);
+	});
+
+	it("loads the site rules again at once after a failed load", async () => {
+		let failed = false;
+		const { get } = await setup({
+			[RULES_URL]: (...call) => {
+				if (failed) {
+					return siteRules()(...call);
+				}
+				failed = true;
+				return new Response(null, { status: 503 });
+			},
+		});
+		expect(await get()).toBeNull();
+		expect(await (await get())?.text()).toBe(DOCUMENT);
+	});
+
+	it("does not make an agent on another path wait for the same slow rules", async () => {
+		const { get } = await setup({
+			[RULES_URL]: slow(900, siteRules({ paths: ["/*"] })),
+		});
+		const poppy = get();
+		const started = performance.now();
+		expect(
+			await get({
+				path: "/pricing",
+				headers: { "user-agent": "ChatGPT-User/1.0" },
+			}),
+		).toBeNull();
+		expect(performance.now() - started).toBeLessThan(700);
+		expect(await (await poppy)?.text()).toBe(DOCUMENT);
+	});
+
+	it("answers on CloudFront when the first site rules are slow", async () => {
+		const { view } = await setup({ [RULES_URL]: slow(600, siteRules()) });
+		const request = viewerRequest();
+		await view(request);
+		expect(request.uri).not.toBe(PATH);
 	});
 });

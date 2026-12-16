@@ -173,9 +173,24 @@ namespace Waniwani.Relay
             return apiUrl + "/api/v2/agent-traffic/serve/" + ingestToken + "/rules";
         }
 
-        public Task<SiteRules?> LoadAsync(string apiUrl, string ingestToken)
+        /// <summary>The cached rules, or the first fetch. The first fetch can take RequestTimeoutMs. A patient caller waits for it and starts a new one at once after a failure. Any other caller waits SiteRulesTimeoutMs at most, and the fetch goes on in the background.</summary>
+        public async Task<SiteRules?> LoadAsync(string apiUrl, string ingestToken, bool patient)
         {
             var url = Url(apiUrl, ingestToken);
+            var work = Load(url, patient);
+            if (!patient && !work.IsCompleted)
+            {
+                var first = await Task.WhenAny(work, Task.Delay(Settings.SiteRulesTimeoutMs)).ConfigureAwait(false);
+                if (first != work)
+                {
+                    return null;
+                }
+            }
+            return await work.ConfigureAwait(false);
+        }
+
+        private Task<SiteRules?> Load(string url, bool patient)
+        {
             lock (_gate)
             {
                 if (!_entries.TryGetValue(url, out var entry))
@@ -190,7 +205,7 @@ namespace Waniwani.Relay
                     var retryDue = entry.LastAttemptOk || now - entry.LastAttemptAt >= Settings.SiteRulesRetryMs;
                     if (stale && retryDue && entry.InFlight == null)
                     {
-                        StartFetch(entry, url, Settings.RequestTimeoutMs);
+                        StartFetch(entry, url);
                     }
                     return Task.FromResult<SiteRules?>(entry.Rules);
                 }
@@ -198,19 +213,19 @@ namespace Waniwani.Relay
                 {
                     return entry.InFlight;
                 }
-                if (entry.LastAttemptAt != long.MinValue && now - entry.LastAttemptAt < Settings.SiteRulesRetryMs)
+                if (!patient && entry.LastAttemptAt != long.MinValue && now - entry.LastAttemptAt < Settings.SiteRulesRetryMs)
                 {
                     return Task.FromResult<SiteRules?>(null);
                 }
-                return StartFetch(entry, url, Settings.SiteRulesTimeoutMs);
+                return StartFetch(entry, url);
             }
         }
 
-        private Task<SiteRules?> StartFetch(Entry entry, string url, int timeoutMs)
+        private Task<SiteRules?> StartFetch(Entry entry, string url)
         {
             entry.LastAttemptAt = _clock.NowMs;
             entry.LastAttemptOk = false;
-            var work = FetchAndStoreAsync(entry, url, timeoutMs);
+            var work = FetchAndStoreAsync(entry, url);
             if (!work.IsCompleted)
             {
                 entry.InFlight = work;
@@ -218,13 +233,13 @@ namespace Waniwani.Relay
             return work;
         }
 
-        private async Task<SiteRules?> FetchAndStoreAsync(Entry entry, string url, int timeoutMs)
+        private async Task<SiteRules?> FetchAndStoreAsync(Entry entry, string url)
         {
             await Task.Yield();
             SiteRules? rules = null;
             try
             {
-                rules = await FetchAsync(url, timeoutMs).ConfigureAwait(false);
+                rules = await FetchAsync(url).ConfigureAwait(false);
             }
             catch
             {
@@ -242,9 +257,9 @@ namespace Waniwani.Relay
             return rules;
         }
 
-        private async Task<SiteRules?> FetchAsync(string url, int timeoutMs)
+        private async Task<SiteRules?> FetchAsync(string url)
         {
-            using (var cancel = new CancellationTokenSource(timeoutMs))
+            using (var cancel = new CancellationTokenSource(Settings.RequestTimeoutMs))
             using (var response = await _http.GetAsync(url, cancel.Token).ConfigureAwait(false))
             {
                 if (!response.IsSuccessStatusCode)
