@@ -463,15 +463,15 @@ namespace Waniwani.Relay
         {
             var method = request.Method.ToUpperInvariant();
             var path = Paths.Normalize(request.Path.Length == 0 ? "/" : request.Path);
-            var search = path == Settings.SearchPath;
-            var searchQuery = method == "QUERY" && search;
+            var publicPath = path == Settings.SearchPath || path == Settings.PoppyPath;
+            var searchQuery = method == "QUERY" && path == Settings.SearchPath;
             var accept = request.Headers.TryGetValue("accept", out var a) ? a : string.Empty;
             if (!(method == "GET" || method == "HEAD" || searchQuery))
             {
                 return null;
             }
-            var agent = !search && (request.Agent ?? MatchesAgent(request));
-            if (!search && !agent && !Accept.PrefersMarkdown(accept))
+            var agent = !publicPath && (request.Agent ?? MatchesAgent(request));
+            if (!publicPath && !agent && !Accept.PrefersMarkdown(accept))
             {
                 return null;
             }
@@ -501,7 +501,7 @@ namespace Waniwani.Relay
                 return null;
             }
             PageFormat format;
-            if (search)
+            if (publicPath)
             {
                 format = PageFormat.Markdown;
             }

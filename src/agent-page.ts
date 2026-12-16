@@ -316,6 +316,11 @@ export function prefersMarkdown(accept: string): boolean {
 /** Cloudflare's search path. Any client may search, with a `GET` or a `QUERY`, and the service searches before it answers. */
 export const SEARCH_PATH = "/.well-known/search";
 
+/** The paths that any client can read, always as Markdown. Personal agents such as Muse read `poppy.json` in a browser that looks like a person's. */
+const PUBLIC_PATHS = new Set([SEARCH_PATH, "/.well-known/poppy.json"]);
+
+export const isPublicPath = (path: string): boolean => PUBLIC_PATHS.has(path);
+
 /** The paths the service answers with JSON. Every other path must answer `text/*`. */
 const JSON_PATHS = new Set([
 	"/.well-known/ai-catalog.json",
