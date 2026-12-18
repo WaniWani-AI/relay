@@ -935,7 +935,7 @@ describe("serveAgentPage: the search deadline", () => {
 		},
 	);
 
-	it.each(["/pricing", "/.well-known/ai-catalog.json"])(
+	it.each(["/pricing", "/openapi.json"])(
 		"keeps headersMs for %s when the rules have a longer askMs",
 		async (path) => {
 			const { serve } = await setup({

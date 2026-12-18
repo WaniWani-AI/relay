@@ -323,18 +323,30 @@ export const SEARCH_PATH = "/.well-known/search";
 
 export const POPPY_PATH = "/.well-known/poppy.json";
 
-/** The paths that any client can read, always as Markdown. Personal agents such as Muse read `poppy.json` in a browser that looks like a person's. */
-const PUBLIC_PATHS = new Set([SEARCH_PATH, POPPY_PATH]);
-
-export const isPublicPath = (path: string): boolean => PUBLIC_PATHS.has(path);
-
-/** The paths the service answers with JSON. Every other path must answer `text/*`. */
-const JSON_PATHS = new Set([
+const CATALOG_PATHS = [
 	"/.well-known/ai-catalog.json",
-	"/openapi.json",
 	"/.well-known/mcp.json",
 	"/.well-known/mcp/server-card.json",
-]);
+];
+
+/** Files that any client can read: personal agents read `poppy.json` in a browser that looks like a person's, and catalog crawlers are on no agent list. A client that gets no file can remember that the site has none, so these wait for cold site rules and `askMs`. */
+const PUBLIC_FILES = new Set([POPPY_PATH, ...CATALOG_PATHS]);
+
+export const isPublicFile = (path: string): boolean => PUBLIC_FILES.has(path);
+
+/** The paths that any client can read. */
+export const isPublicPath = (path: string): boolean =>
+	path === SEARCH_PATH || isPublicFile(path);
+
+/** The paths the service answers with JSON, which the relay asks for as `application/json`. Every other path must answer `text/*`. */
+const JSON_PATHS = new Set([...CATALOG_PATHS, "/openapi.json"]);
+
+function acceptFor(page: AgentPageRequest): string {
+	if (JSON_PATHS.has(page.path)) {
+		return "application/json";
+	}
+	return page.format === "markdown" ? "text/markdown" : "text/html";
+}
 
 function servableType(path: string, contentType: string): boolean {
 	const type = (contentType.split(";")[0] ?? "").trim().toLowerCase();
@@ -364,7 +376,7 @@ export type AgentPage = {
 
 /**
  * Fetches the stored page in the agent's format within both deadlines and the size cap, or null. The home page URL has no trailing slash, which the app would answer with a redirect.
- * A public path waits `askMs` for the headers: the service searches before it answers, and a personal agent that gets no `poppy.json` can remember that the company has no agent.
+ * A public path waits `askMs` for the headers: the service searches before it answers, and a client that gets no public file can remember that the site has none.
  * A 429 for the search path comes back with its `Retry-After`, so the agent sees the rate limit. Any other answer that is not a 200 gives null.
  */
 export async function fetchAgentPage(
@@ -372,7 +384,7 @@ export async function fetchAgentPage(
 	page: AgentPageRequest,
 ): Promise<AgentPage | null> {
 	const headers: Record<string, string> = {
-		accept: page.format === "markdown" ? "text/markdown" : "text/html",
+		accept: acceptFor(page),
 		"x-waniwani-relay": RELAY_VERSION,
 	};
 	if (page.userAgent !== "") {

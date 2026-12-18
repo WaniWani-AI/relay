@@ -88,10 +88,27 @@ namespace Waniwani.Relay
     {
         private static readonly HttpMethod QueryMethod = new HttpMethod("QUERY");
 
-        private static readonly HashSet<string> JsonPaths = new HashSet<string>(StringComparer.Ordinal)
+        private static readonly string[] CatalogPaths =
         {
-            "/.well-known/ai-catalog.json", "/openapi.json", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json",
+            "/.well-known/ai-catalog.json", "/.well-known/mcp.json", "/.well-known/mcp/server-card.json",
         };
+
+        private static readonly HashSet<string> PublicFiles = new HashSet<string>(CatalogPaths, StringComparer.Ordinal) { Settings.PoppyPath };
+
+        private static readonly HashSet<string> JsonPaths = new HashSet<string>(CatalogPaths, StringComparer.Ordinal) { "/openapi.json" };
+
+        public static bool IsPublicFile(string path) => PublicFiles.Contains(path);
+
+        public static bool IsPublicPath(string path) => path == Settings.SearchPath || IsPublicFile(path);
+
+        private static string AcceptFor(AgentPageRequest page)
+        {
+            if (JsonPaths.Contains(page.Path))
+            {
+                return "application/json";
+            }
+            return page.Format == PageFormat.Markdown ? "text/markdown" : "text/html";
+        }
 
         private static bool ServableType(string path, string contentType)
         {
@@ -112,7 +129,7 @@ namespace Waniwani.Relay
                 {
                     using (var request = new HttpRequestMessage(page.Body != null ? QueryMethod : HttpMethod.Get, url))
                     {
-                        request.Headers.TryAddWithoutValidation("accept", page.Format == PageFormat.Markdown ? "text/markdown" : "text/html");
+                        request.Headers.TryAddWithoutValidation("accept", AcceptFor(page));
                         request.Headers.TryAddWithoutValidation("x-waniwani-relay", relayVersion);
                         if (page.UserAgent.Length > 0)
                         {
@@ -123,7 +140,7 @@ namespace Waniwani.Relay
                             request.Content = new ByteArrayContent(page.Body.Bytes);
                             request.Content.Headers.TryAddWithoutValidation("content-type", page.Body.ContentType);
                         }
-                        var headersDeadline = ToTimeSpan(searchPath || page.Path == Settings.PoppyPath ? rules.AskMs : rules.HeadersMs);
+                        var headersDeadline = ToTimeSpan(IsPublicPath(page.Path) ? rules.AskMs : rules.HeadersMs);
                         var sending = http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel.Token);
                         var first = await Task.WhenAny(sending, Task.Delay(headersDeadline)).ConfigureAwait(false);
                         if (first != sending)
