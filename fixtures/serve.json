@@ -1679,7 +1679,7 @@
 					"url": "https://pages.test/serve/tok/pages/www.example.com/openapi.json",
 					"method": "GET",
 					"headers": {
-						"accept": "text/html",
+						"accept": "application/json",
 						"x-waniwani-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
 						"x-waniwani-relay": "0.7.8"
 					},
@@ -3785,6 +3785,924 @@
 			"ingestToken": "case92",
 			"expected": {
 				"answer": null,
+				"pageRequest": null
+			}
+		},
+		{
+			"name": "/.well-known/ai-catalog.json get from a browser",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/ai-catalog.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case93",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/ai-catalog.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/ai-catalog.json get from a crawler",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/ai-catalog.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case94",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/ai-catalog.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/ai-catalog.json get from an unknown bot",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/ai-catalog.json",
+				"headers": {
+					"user-agent": "mcpsee-crawler/1.0",
+					"accept": "application/json"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case95",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/ai-catalog.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "mcpsee-crawler/1.0",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/ai-catalog.json that the page service does not have is null",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/ai-catalog.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 404,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case96",
+			"expected": {
+				"answer": null,
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/ai-catalog.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/ai-catalog.json lookalike get from a browser",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/ai-catalog.jsonx",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case97",
+			"expected": {
+				"answer": null,
+				"pageRequest": null
+			}
+		},
+		{
+			"name": "/.well-known/mcp.json get from a browser",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/mcp.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case98",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/mcp.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/mcp.json get from a crawler",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/mcp.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case99",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/mcp.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/mcp.json get from an unknown bot",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/mcp.json",
+				"headers": {
+					"user-agent": "mcpsee-crawler/1.0",
+					"accept": "application/json"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case100",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/mcp.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "mcpsee-crawler/1.0",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/mcp.json that the page service does not have is null",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/mcp.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 404,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case101",
+			"expected": {
+				"answer": null,
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/mcp.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/mcp.json lookalike get from a browser",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/mcp.jsonx",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case102",
+			"expected": {
+				"answer": null,
+				"pageRequest": null
+			}
+		},
+		{
+			"name": "/.well-known/mcp/server-card.json get from a browser",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/mcp/server-card.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case103",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/mcp/server-card.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/mcp/server-card.json get from a crawler",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/mcp/server-card.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case104",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/mcp/server-card.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/mcp/server-card.json get from an unknown bot",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/mcp/server-card.json",
+				"headers": {
+					"user-agent": "mcpsee-crawler/1.0",
+					"accept": "application/json"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case105",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/mcp/server-card.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "mcpsee-crawler/1.0",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/mcp/server-card.json that the page service does not have is null",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/mcp/server-card.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 404,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case106",
+			"expected": {
+				"answer": null,
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/mcp/server-card.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "/.well-known/mcp/server-card.json lookalike get from a browser",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/mcp/server-card.jsonx",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case107",
+			"expected": {
+				"answer": null,
+				"pageRequest": null
+			}
+		},
+		{
+			"name": "ai-catalog.json head from a browser",
+			"request": {
+				"method": "HEAD",
+				"url": "https://www.example.com/.well-known/ai-catalog.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case108",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": null
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/ai-catalog.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "ai-catalog.json as text from the page service",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/ai-catalog.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "text/plain; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case109",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/plain; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/ai-catalog.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "ai-catalog.json with slow site rules",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/ai-catalog.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}",
+				"headerDelayMs": 600
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case110",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/ai-catalog.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "ai-catalog.json slower than headers but within ask deadline",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/ai-catalog.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}",
+				"headerDelayMs": 150
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case111",
+			"expected": {
+				"answer": {
+					"status": 200,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "application/json; charset=utf-8",
+						"vary": "user-agent, accept",
+						"x-waniwani-agent-page": "hit"
+					},
+					"body": "{\"version\":\"1.0\"}"
+				},
+				"pageRequest": {
+					"url": "https://pages.test/serve/tok/pages/www.example.com/.well-known/ai-catalog.json",
+					"method": "GET",
+					"headers": {
+						"accept": "application/json",
+						"x-waniwani-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+						"x-waniwani-relay": "0.7.8"
+					},
+					"body": null
+				}
+			}
+		},
+		{
+			"name": "ai-catalog.json render request",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/ai-catalog.json",
+				"headers": {
+					"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
+					"accept": "text/html,*/*;q=0.8",
+					"x-waniwani-render": "1"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json; charset=utf-8"
+				},
+				"body": "{\"version\":\"1.0\"}"
+			},
+			"apiUrl": "https://api.test",
+			"ingestToken": "case112",
+			"expected": {
+				"answer": null,
+				"pageRequest": null
+			}
+		},
+		{
+			"name": "ai-catalog.json from a blocked user agent",
+			"request": {
+				"method": "GET",
+				"url": "https://www.example.com/.well-known/ai-catalog.json",
+				"headers": {
+					"user-agent": "GPTBot/1.2",
+					"accept": "text/html,*/*;q=0.8"
+				}
+			},
+			"siteRules": {
+				"status": 200,
+				"headers": {
+					"content-type": "application/json"
+				},
+				"body": "{\"success\":true,\"data\":{\"version\":1,\"pagesUrl\":\"https://pages.test/serve/tok/pages\",\"userAgentTokens\":[\"chatgpt-user\",\"claude-user\"],\"deadlines\":{\"headersMs\":50,\"bodyMs\":50},\"maxBodyBytes\":64,\"sites\":[{\"hostname\":\"www.example.com\",\"blockedUserAgentTokens\":[\"gptbot\"],\"agentPages\":{\"enabled\":true,\"paths\":[\"/*\"]}}]}}"
+			},
+			"pageService": null,
+			"apiUrl": "https://api.test",
+			"ingestToken": "case113",
+			"expected": {
+				"answer": {
+					"status": 403,
+					"headers": {
+						"cache-control": "private, no-store",
+						"content-type": "text/plain; charset=utf-8",
+						"vary": "user-agent",
+						"x-waniwani-blocked": "1"
+					},
+					"body": "Forbidden"
+				},
 				"pageRequest": null
 			}
 		}

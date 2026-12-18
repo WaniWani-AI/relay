@@ -463,7 +463,7 @@ namespace Waniwani.Relay
         {
             var method = request.Method.ToUpperInvariant();
             var path = Paths.Normalize(request.Path.Length == 0 ? "/" : request.Path);
-            var publicPath = path == Settings.SearchPath || path == Settings.PoppyPath;
+            var publicPath = AgentPages.IsPublicPath(path);
             var searchQuery = method == "QUERY" && path == Settings.SearchPath;
             var accept = request.Headers.TryGetValue("accept", out var a) ? a : string.Empty;
             if (!(method == "GET" || method == "HEAD" || searchQuery))
@@ -484,7 +484,7 @@ namespace Waniwani.Relay
             {
                 return null;
             }
-            var rules = await _siteRules.LoadAsync(_apiUrl, _key.IngestToken, path == Settings.PoppyPath).ConfigureAwait(false);
+            var rules = await _siteRules.LoadAsync(_apiUrl, _key.IngestToken, AgentPages.IsPublicFile(path)).ConfigureAwait(false);
             var site = rules?.Sites.FirstOrDefault(entry => entry.Hostname == hostname);
             if (rules == null || site == null)
             {

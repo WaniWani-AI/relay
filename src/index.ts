@@ -1,12 +1,12 @@
 import {
 	type AgentPageRequest,
 	fetchAgentPage,
+	isPublicFile,
 	isPublicPath,
 	loadSiteRules,
 	matchesPath,
 	normalizePath,
 	type PageFormat,
-	POPPY_PATH,
 	pageFormat,
 	prefersMarkdown,
 	readRequestBody,
@@ -516,7 +516,7 @@ async function findSite(
 		apiUrl,
 		key.ingestToken,
 		(work) => schedule(work, undefined),
-		path === POPPY_PATH,
+		isPublicFile(path),
 	);
 	if (!rules) {
 		return null;
@@ -707,7 +707,7 @@ function takeMarkFromUri(request: CloudFrontRequest): Mark | null {
 }
 
 /**
- * For the viewer-request handler on CloudFront. Strips a `/__waniwani-agent/` prefix the client sent, then, for a GET or HEAD from an AI agent, a GET or HEAD on `/.well-known/poppy.json` from any client, or a GET, HEAD or QUERY on the search path from any client, loads the rules of the site of the `host` header.
+ * For the viewer-request handler on CloudFront. Strips a `/__waniwani-agent/` prefix the client sent, then, for a GET or HEAD from an AI agent, a GET or HEAD on a public file such as `/.well-known/poppy.json` or `/.well-known/ai-catalog.json` from any client, or a GET, HEAD or QUERY on the search path from any client, loads the rules of the site of the `host` header.
  * Returns the 403 response when the site blocks the user agent. CloudFront never caches a response made at viewer-request, so a block takes effect at once.
  * When the site serves an agent page for the path and the user agent acts for a user, rewrites `request.uri` to `/__waniwani-agent/<format>;<query>;<user agent>/<host><original uri>` so the origin-request handler serves the page under its own cache key, which holds the query whatever the cache policy. The origin-request handler often gets neither the query nor the user agent of the viewer. The request stays unmarked when the new URI would pass the CloudFront URI limit.
  * Call `recordAgentVisit` before it, so the event holds the original path. Never throws and never rejects.

@@ -1576,8 +1576,110 @@ function serveScenarios(): ServeCase[] {
 			siteRules: poppyRules(),
 			pageService: poppyDocument,
 		},
+		...CATALOG_PATHS.flatMap((path) => [
+			{
+				name: `${path} get from a browser`,
+				request: catalogGet(path),
+				siteRules: poppyRules(),
+				pageService: catalogDocument,
+			},
+			{
+				name: `${path} get from a crawler`,
+				request: catalogGet(path, { "user-agent": CLAUDEBOT }),
+				siteRules: poppyRules(),
+				pageService: catalogDocument,
+			},
+			{
+				name: `${path} get from an unknown bot`,
+				request: catalogGet(path, {
+					"user-agent": "mcpsee-crawler/1.0",
+					accept: "application/json",
+				}),
+				siteRules: poppyRules(),
+				pageService: catalogDocument,
+			},
+			{
+				name: `${path} that the page service does not have is null`,
+				request: catalogGet(path),
+				siteRules: poppyRules(),
+				pageService: { ...catalogDocument, status: 404 },
+			},
+			{
+				name: `${path} lookalike get from a browser`,
+				request: catalogGet(`${path}x`),
+				siteRules: poppyRules(),
+				pageService: catalogDocument,
+			},
+		]),
+		{
+			name: "ai-catalog.json head from a browser",
+			request: catalogGet(
+				"/.well-known/ai-catalog.json",
+				{},
+				{ method: "HEAD" },
+			),
+			siteRules: poppyRules(),
+			pageService: catalogDocument,
+		},
+		{
+			name: "ai-catalog.json as text from the page service",
+			request: catalogGet("/.well-known/ai-catalog.json"),
+			siteRules: poppyRules(),
+			pageService: { ...catalogDocument, headers: poppyDocument.headers },
+		},
+		{
+			name: "ai-catalog.json with slow site rules",
+			request: catalogGet("/.well-known/ai-catalog.json"),
+			siteRules: { ...poppyRules(), headerDelayMs: 600 },
+			pageService: catalogDocument,
+		},
+		{
+			name: "ai-catalog.json slower than headers but within ask deadline",
+			request: catalogGet("/.well-known/ai-catalog.json"),
+			siteRules: poppyRules(),
+			pageService: { ...catalogDocument, headerDelayMs: 150 },
+		},
+		{
+			name: "ai-catalog.json render request",
+			request: catalogGet("/.well-known/ai-catalog.json", {
+				"x-waniwani-render": "1",
+			}),
+			siteRules: poppyRules(),
+			pageService: catalogDocument,
+		},
+		{
+			name: "ai-catalog.json from a blocked user agent",
+			request: catalogGet("/.well-known/ai-catalog.json", {
+				"user-agent": "GPTBot/1.2",
+			}),
+			siteRules: poppyRules(),
+			pageService: null,
+		},
 	];
 }
+
+const CATALOG_PATHS = [
+	"/.well-known/ai-catalog.json",
+	"/.well-known/mcp.json",
+	"/.well-known/mcp/server-card.json",
+];
+
+const catalogDocument: FakeAnswer = {
+	status: 200,
+	headers: { "content-type": "application/json; charset=utf-8" },
+	body: '{"version":"1.0"}',
+};
+
+const catalogGet = (
+	path: string,
+	headers: Record<string, string> = {},
+	extra: Partial<ServeCase["request"]> = {},
+) =>
+	get(
+		`https://www.example.com${path}`,
+		{ "user-agent": BROWSER, accept: "text/html,*/*;q=0.8", ...headers },
+		extra,
+	);
 
 const poppyDocument: FakeAnswer = {
 	status: 200,

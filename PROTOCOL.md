@@ -39,7 +39,7 @@ The ingest token goes in URLs. The org key never leaves the server. If the key i
 ### Site rules
 
 - The first fetch for a key has a timeout of 2 seconds. A request waits 300 ms maximum for it, then gets no agent page, and the fetch continues in the background. If the fetch fails, the next fetch can start after 5 seconds.
-- A request for `/.well-known/poppy.json` waits for the full fetch, and starts a new fetch at once after a failure. A personal agent that gets no `poppy.json` can remember that the company has no agent.
+- A request for a public file waits for the full fetch, and starts a new fetch at once after a failure. The public files are `/.well-known/poppy.json`, `/.well-known/ai-catalog.json`, `/.well-known/mcp.json` and `/.well-known/mcp/server-card.json`. A client that gets no public file can remember that the site has none.
 - After the first success, the relay answers from memory. When the copy is 60 seconds old, one background fetch starts. Only one fetch for each key runs at a time.
 - A request with no site for its hostname gets no agent page.
 
@@ -128,15 +128,15 @@ Cases: `fixtures/record.json`. They leave out `occurredAt`, `sourceEventId`, `us
 
 Cases: `fixtures/serve.json`, `fixtures/accept.json` and `fixtures/paths.json`.
 
-1. Only `GET`, `HEAD`, and `QUERY` on the path `/.well-known/search` can get an answer. On `/.well-known/search` and `/.well-known/poppy.json`, any client can get an answer. On every other path, the request must be from an agent, or from a client that prefers Markdown. Give a `POST` on any path to the site.
+1. Only `GET`, `HEAD`, and `QUERY` on the path `/.well-known/search` can get an answer. On `/.well-known/search` and on the public files, any client can get an answer. On every other path, the request must be from an agent, or from a client that prefers Markdown. Give a `POST` on any path to the site.
 2. Find the site for the hostname in the site rules.
 3. If the lowercase `user-agent` contains a blocked token of the site, answer 403. This applies also to a request with `x-waniwani-render`.
 4. A request with `x-waniwani-render` comes from the Waniwani page renderer. Give it to the site.
 5. The site must have agent pages on, and the path must agree with a pattern. Remove trailing slashes from the path first, except for the root. `/products/*` agrees with `/products` and all paths below it. `*` and `/*` agree with all paths.
-6. On `/.well-known/search` and `/.well-known/poppy.json`, the format is always Markdown. On other paths, an agent that acts for a user (see Detection) gets the format that it asks for: Markdown when `accept` names `text/markdown` with a q above 0, else HTML. A crawler, or a client that is not an agent, gets Markdown only when it prefers Markdown. That is, `text/markdown` has a q above 0 and not lower than the most specific range that covers `text/html`. Parse q like JavaScript `Number()`. A value that is not finite counts as 0.
+6. On `/.well-known/search` and on the public files, the format is always Markdown. On other paths, an agent that acts for a user (see Detection) gets the format that it asks for: Markdown when `accept` names `text/markdown` with a q above 0, else HTML. A crawler, or a client that is not an agent, gets Markdown only when it prefers Markdown. That is, `text/markdown` has a q above 0 and not lower than the most specific range that covers `text/html`. Parse q like JavaScript `Number()`. A value that is not finite counts as 0.
 7. For `QUERY` on `/.well-known/search`, read the body within `bodyMs`. If it is empty, longer than 16,384 bytes, or slower than `bodyMs`, give the request to the site. The site must still be able to read the body. CloudFront answers `QUERY` with 403 before Lambda@Edge runs, also when the behavior allows all methods, so on CloudFront an agent searches with `GET ?q=`.
-8. Fetch the page. Send `accept: text/markdown` or `accept: text/html`, `x-waniwani-relay: <version>`, and `x-waniwani-agent: <user agent>` when the user agent is not empty. For `QUERY`, send it as a `QUERY` with the same body and the `content-type` of the client, or `text/plain` when the client sent none. A `HEAD` is fetched as a `GET`. The root path has no slash after the hostname.
-9. Wait `headersMs` for the headers (`askMs` for `/.well-known/search` and `/.well-known/poppy.json`, default 3000), then `bodyMs` for the body. The body must not be longer than `maxBodyBytes`.
+8. Fetch the page. Send `accept: application/json` on the JSON paths of step 10, else `accept: text/markdown` or `accept: text/html` for the format, `x-waniwani-relay: <version>`, and `x-waniwani-agent: <user agent>` when the user agent is not empty. For `QUERY`, send it as a `QUERY` with the same body and the `content-type` of the client, or `text/plain` when the client sent none. A `HEAD` is fetched as a `GET`. The root path has no slash after the hostname.
+9. Wait `headersMs` for the headers (`askMs` for `/.well-known/search` and the public files, default 3000), then `bodyMs` for the body. The body must not be longer than `maxBodyBytes`.
 10. Accept only a 200 with a `text/*` content type, or `application/json` on `/.well-known/ai-catalog.json`, `/openapi.json`, `/.well-known/mcp.json` and `/.well-known/mcp/server-card.json`. On `/.well-known/search`, also pass a 429 with its `retry-after`, for any method.
 11. The answer has the content type of the page, `x-waniwani-agent-page: hit`, `cache-control: private, no-store` and `vary: user-agent, accept`. A 403 has `content-type: text/plain; charset=utf-8`, `x-waniwani-blocked: 1`, `cache-control: private, no-store`, `vary: user-agent` and the body `Forbidden`. A `HEAD` gets no body.
 
