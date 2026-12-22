@@ -552,7 +552,10 @@ describe("CloudFront: the post policy", () => {
 		expect(Date.now() - started).toBeLessThan(1000);
 		expect(calls).toHaveLength(1);
 		expect(warn).toHaveBeenCalledTimes(1);
-		expect(String(warn.mock.calls[0]?.[0])).toContain("timeout");
+		const line = String(warn.mock.calls[0]?.[0]);
+		expect(line).toContain("in 50 ms (timeout)");
+		expect(line).toContain("possibly not recorded");
+		expect(line).not.toContain("dropped");
 	});
 
 	it("keeps the Request timeout and the retry for a Request", async () => {

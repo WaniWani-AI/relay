@@ -74,12 +74,12 @@ describe("ingest retry", () => {
 	});
 
 	it.each([
-		["a network error", networkError, "network"],
-		["a timeout", hang, "timeout"],
-		["429", status(429), "status 429"],
-		["500", status(500), "status 500"],
+		["a network error", networkError, "(network). The event was dropped."],
+		["a timeout", hang, "(timeout). The agent visit is possibly not recorded."],
+		["429", status(429), "(status 429). The event was dropped."],
+		["500", status(500), "(status 500). The event was dropped."],
 	])(
-		"drops the event with one warning after two failures on %s",
+		"stops with one warning after two failures on %s",
 		async (_name, failure, reason) => {
 			const { posts } = await send([failure]);
 			expect(posts).toHaveLength(2);
