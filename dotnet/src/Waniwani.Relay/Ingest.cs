@@ -153,22 +153,26 @@ namespace Waniwani.Relay
             }
             if (!outcome.Success)
             {
-                _warn("Could not record an agent visit (" + outcome.Description + "). The event was dropped.");
+                _warn(outcome.TimedOut
+                    ? "No response from Waniwani in time (timeout). The agent visits in this batch are possibly not recorded."
+                    : "Could not record an agent visit (" + outcome.Description + "). The event was dropped.");
             }
         }
 
         private readonly struct Outcome
         {
-            public Outcome(bool success, bool retryable, string description)
+            public Outcome(bool success, bool retryable, string description, bool timedOut = false)
             {
                 Success = success;
                 Retryable = retryable;
                 Description = description;
+                TimedOut = timedOut;
             }
 
             public bool Success { get; }
             public bool Retryable { get; }
             public string Description { get; }
+            public bool TimedOut { get; }
         }
 
         private async Task<Outcome> PostOnceAsync(string url, string body)
@@ -187,7 +191,7 @@ namespace Waniwani.Relay
                 }
                 catch (OperationCanceledException)
                 {
-                    return new Outcome(false, true, "timeout");
+                    return new Outcome(false, true, "timeout", timedOut: true);
                 }
                 catch
                 {

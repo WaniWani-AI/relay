@@ -37,8 +37,11 @@ export async function postEvent(
 	if (isSuccess(outcome)) {
 		return true;
 	}
+	const timedOut = "failure" in outcome && outcome.failure === "timeout";
 	console.warn(
-		`[@waniwani/relay] Could not record an agent visit (${describe(outcome)}). The event was dropped.`,
+		timedOut
+			? `[@waniwani/relay] No response from Waniwani in ${policy.timeoutMs} ms (timeout). The agent visit is possibly not recorded.`
+			: `[@waniwani/relay] Could not record an agent visit (${describe(outcome)}). The event was dropped.`,
 	);
 	return false;
 }
